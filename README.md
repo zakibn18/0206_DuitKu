@@ -54,22 +54,27 @@ Legenda: ✅ selesai, 🚧 dikerjakan, ⬜ belum
 ## Dokumen
 | Dokumen | Status |
 |---|---|
-| SRS Bab 1: Introduction | ✅ |
-| SRS Bab 2: Overall Description | ⬜ |
-| SRS Bab 3: System Features | ⬜ |
-| SRS Bab 4 sampai 6 dan Appendix | ⬜ |
-| ERD dan skema database | ⬜ |
+| SRS Bab 1 sampai 6 dan Appendix A | ✅ |
+| Use Case Diagram | ✅ |
+| ERD dan Relasi Antar Tabel (RAT) | ✅ |
+| Flow Diagram dan Activity Diagram per fitur | ✅ |
+| Revisi SRS berdasarkan koreksi | 🚧 |
 
 ## Progres Mingguan
 
-### Minggu 1 (4 - 25 november)
+### Minggu 1 (4 - 22 November 2026)
 - Mencari dan menentukan judul project: **DuitKu**, aplikasi pencatat keuangan pribadi (tema Keuangan).
 - Menentukan role (User dan Admin), entitas data, dan 5 fitur CRUDS.
-- Menentukan ruang lingkup: pencatatan manual, setoran tabungan hanya menambah nilai `terkumpul`.
-- Menyusun SRS Bab 1 (Introduction): tujuan, konvensi dokumen, target pembaca, ruang lingkup, referensi, dan singkatan.
+- **SRS Bab 1 (Introduction):** tujuan, konvensi dokumen, target pembaca, ruang lingkup, referensi, dan singkatan.
+- **SRS Bab 2 (Overall Description):** product perspective, fitur produk, kelas pengguna, lingkungan operasi, batasan desain, dokumentasi, serta asumsi dan ketergantungan.
+- **SRS Bab 3 (System Features):** deskripsi, stimulus/response, dan functional requirements untuk 8 fitur (Autentikasi, Dompet, Kategori, Transaksi, Budget, Target Tabungan, Dasbor dan Ekspor CSV, Admin).
 
-### Minggu 2
-- *(belum diisi)*
+### Minggu 2 (23 November - 26)
+- **SRS Bab 4 (External Interface Requirements):** antarmuka pengguna, perangkat keras, perangkat lunak, dan komunikasi.
+- **SRS Bab 5 (Nonfunctional Requirements):** performa, keamanan, keselamatan, dan atribut kualitas perangkat lunak.
+- **SRS Bab 6 (Other Requirements) dan Appendix A:** kebutuhan repositori dan glosarium.
+- **SRS Appendix B (Analysis Models):** Use Case Diagram, ERD, RAT, Flow Diagram, dan Activity Diagram per fitur.
+- Koreksi dan revisi SRS: penambahan REQ refresh token dan auto-login, serta penyesuaian database.
 
 ## Struktur Folder
 ```
