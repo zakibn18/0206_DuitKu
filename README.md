@@ -76,7 +76,7 @@ Legenda: ✅ selesai, 🚧 dikerjakan, ⬜ belum
 - **SRS Appendix B (Analysis Models):** Use Case Diagram, ERD, RAT, Flow Diagram, dan Activity Diagram per fitur.
 - Koreksi dan revisi SRS: penambahan REQ refresh token dan auto-login, serta penyesuaian database.
 
-### Minggu 2 (27 November - 4 Desember)
+### Minggu 3 (27 November - 4 Desember)
 - **SRS Apendix B (Analysis Models (Diagram Pemodelan Sistem)):** Revisi ERD, dan diagram diagram sesuai dengan yang diminta asisten.
 
 ## Struktur Folder
