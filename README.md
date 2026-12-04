@@ -58,7 +58,7 @@ Legenda: ✅ selesai, 🚧 dikerjakan, ⬜ belum
 | Use Case Diagram | ✅ |
 | ERD dan Relasi Antar Tabel (RAT) | ✅ |
 | Flow Diagram dan Activity Diagram per fitur | ✅ |
-| Revisi SRS berdasarkan koreksi | 🚧 |
+| Revisi SRS berdasarkan koreksi | ✅ |
 
 ## Progres Mingguan
 
@@ -75,6 +75,9 @@ Legenda: ✅ selesai, 🚧 dikerjakan, ⬜ belum
 - **SRS Bab 6 (Other Requirements) dan Appendix A:** kebutuhan repositori dan glosarium.
 - **SRS Appendix B (Analysis Models):** Use Case Diagram, ERD, RAT, Flow Diagram, dan Activity Diagram per fitur.
 - Koreksi dan revisi SRS: penambahan REQ refresh token dan auto-login, serta penyesuaian database.
+
+### Minggu 2 (27 November - 4 Desember)
+- **SRS Apendix B (Analysis Models (Diagram Pemodelan Sistem)):** Revisi ERD, dan diagram diagram sesuai dengan yang diminta asisten.
 
 ## Struktur Folder
 ```
