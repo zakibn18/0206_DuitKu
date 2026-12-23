@@ -9,35 +9,40 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = DuitKuNavy,
+    secondary = DuitKuOrange,
+    tertiary = DuitKuGreen
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = DuitKuNavy,
+    onPrimary = androidx.compose.ui.graphics.Color.White,
+    secondary = DuitKuOrange,
+    onSecondary = DuitKuOrangeInk,
+    tertiary = DuitKuGreen,
+    onTertiary = androidx.compose.ui.graphics.Color.White,
+    background = DuitKuCream,
+    onBackground = DuitKuNavy,
+    surface = androidx.compose.ui.graphics.Color.White,
+    onSurface = DuitKuNavy,
+    onSurfaceVariant = DuitKuBody,
+    outline = DuitKuLine,
+    outlineVariant = DuitKuMint,
+    error = DuitKuError,
+    tertiaryContainer = DuitKuMint,
+    onTertiaryContainer = DuitKuGreenInk,
+    secondaryContainer = DuitKuOrangeContainer
 )
 
 @Composable
 fun DuitKuTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
