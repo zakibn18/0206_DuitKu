@@ -1,0 +1,19 @@
+package com.example.duitku.ui.navigation
+
+sealed class Screen(val route: String) {
+    // Auth
+    data object Login : Screen("login")
+    data object Register : Screen("register")
+
+    // User Bottom Nav
+    data object Dashboard : Screen("dashboard")
+    data object Transactions : Screen("transactions")
+    data object Budgets : Screen("budgets")
+    data object Wallets : Screen("wallets")
+
+    // Admin Bottom Nav
+    data object AdminDashboard : Screen("admin/dashboard")
+    data object AdminCategories : Screen("admin/categories")
+    data object AdminUsers : Screen("admin/users")
+    data object AdminProfile : Screen("admin/profile")
+}
