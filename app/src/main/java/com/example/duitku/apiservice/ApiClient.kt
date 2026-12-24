@@ -1,7 +1,7 @@
-package com.example.duitku.data.remote
+package com.example.duitku.apiservice
 
 import com.example.duitku.BuildConfig
-import com.example.duitku.data.local.TokenStorage
+import com.example.duitku.repositori.TokenStorage
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -53,6 +53,7 @@ class ApiClient(
         .build()
 
     val authApiService: AuthApiService = retrofit.create(AuthApiService::class.java)
+    val dashboardApiService: DashboardApiService = retrofit.create(DashboardApiService::class.java)
 
     companion object {
         private const val TIMEOUT_SECONDS = 30L
