@@ -1,4 +1,4 @@
-package com.example.duitku.ui.navigation
+package com.example.duitku.uicontroller.route
 
 sealed class Screen(val route: String) {
     // Auth

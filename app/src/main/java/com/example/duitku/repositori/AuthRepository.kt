@@ -1,15 +1,14 @@
-package com.example.duitku.data.repository
+package com.example.duitku.repositori
 
 import com.example.duitku.R
-import com.example.duitku.data.local.SessionManager
-import com.example.duitku.data.model.ApiResponse
-import com.example.duitku.data.model.ApiResult
-import com.example.duitku.data.model.LoginData
-import com.example.duitku.data.model.LoginRequest
-import com.example.duitku.data.model.RegisterData
-import com.example.duitku.data.model.RegisterRequest
-import com.example.duitku.data.model.UserSession
-import com.example.duitku.data.remote.AuthApiService
+import com.example.duitku.modeldata.ApiResponse
+import com.example.duitku.modeldata.ApiResult
+import com.example.duitku.modeldata.LoginData
+import com.example.duitku.modeldata.LoginRequest
+import com.example.duitku.modeldata.RegisterData
+import com.example.duitku.modeldata.RegisterRequest
+import com.example.duitku.modeldata.UserSession
+import com.example.duitku.apiservice.AuthApiService
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow

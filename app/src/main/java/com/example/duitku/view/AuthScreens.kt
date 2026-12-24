@@ -1,4 +1,4 @@
-package com.example.duitku.ui.screen
+package com.example.duitku.view
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -33,7 +33,7 @@ import com.example.duitku.ui.theme.DuitKuMintShape
 import com.example.duitku.ui.theme.DuitKuMintShapeInner
 import com.example.duitku.ui.theme.DuitKuNavyMid
 import com.example.duitku.ui.theme.DuitKuNavyStripe
-import com.example.duitku.ui.viewmodel.AuthUiState
+import com.example.duitku.viewmodel.AuthUiState
 
 @Composable
 fun LoginScreen(state: AuthUiState, onLogin: (String, String) -> Unit, onRegister: () -> Unit, modifier: Modifier = Modifier) {

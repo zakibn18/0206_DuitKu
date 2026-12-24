@@ -1,4 +1,4 @@
-package com.example.duitku.data.local
+package com.example.duitku.repositori
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -6,8 +6,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.duitku.data.model.UserDto
-import com.example.duitku.data.model.UserSession
+import com.example.duitku.modeldata.UserDto
+import com.example.duitku.modeldata.UserSession
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

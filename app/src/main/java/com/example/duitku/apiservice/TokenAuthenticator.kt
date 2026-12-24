@@ -1,7 +1,7 @@
-package com.example.duitku.data.remote
+package com.example.duitku.apiservice
 
-import com.example.duitku.data.local.TokenStorage
-import com.example.duitku.data.model.RefreshTokenRequest
+import com.example.duitku.repositori.TokenStorage
+import com.example.duitku.modeldata.RefreshTokenRequest
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Request

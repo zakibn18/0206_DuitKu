@@ -1,12 +1,12 @@
-package com.example.duitku.data.remote
+package com.example.duitku.apiservice
 
-import com.example.duitku.data.model.ApiResponse
-import com.example.duitku.data.model.LoginData
-import com.example.duitku.data.model.LoginRequest
-import com.example.duitku.data.model.RefreshTokenData
-import com.example.duitku.data.model.RefreshTokenRequest
-import com.example.duitku.data.model.RegisterData
-import com.example.duitku.data.model.RegisterRequest
+import com.example.duitku.modeldata.ApiResponse
+import com.example.duitku.modeldata.LoginData
+import com.example.duitku.modeldata.LoginRequest
+import com.example.duitku.modeldata.RefreshTokenData
+import com.example.duitku.modeldata.RefreshTokenRequest
+import com.example.duitku.modeldata.RegisterData
+import com.example.duitku.modeldata.RegisterRequest
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body

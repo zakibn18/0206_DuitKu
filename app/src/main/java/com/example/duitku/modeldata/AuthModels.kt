@@ -1,4 +1,4 @@
-package com.example.duitku.data.model
+package com.example.duitku.modeldata
 
 import com.google.gson.annotations.SerializedName
 

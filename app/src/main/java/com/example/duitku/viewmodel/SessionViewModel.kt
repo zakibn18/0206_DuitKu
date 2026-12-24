@@ -1,10 +1,10 @@
-package com.example.duitku.ui.viewmodel
+package com.example.duitku.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.duitku.data.model.UserSession
-import com.example.duitku.data.repository.AuthRepository
+import com.example.duitku.modeldata.UserSession
+import com.example.duitku.repositori.AuthRepository
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

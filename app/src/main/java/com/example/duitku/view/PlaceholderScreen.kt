@@ -1,4 +1,4 @@
-package com.example.duitku.ui.screen
+package com.example.duitku.view
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement

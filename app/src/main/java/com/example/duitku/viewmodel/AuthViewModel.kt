@@ -1,11 +1,11 @@
-package com.example.duitku.ui.viewmodel
+package com.example.duitku.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.duitku.R
-import com.example.duitku.data.model.ApiResult
-import com.example.duitku.data.repository.AuthRepository
+import com.example.duitku.modeldata.ApiResult
+import com.example.duitku.repositori.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

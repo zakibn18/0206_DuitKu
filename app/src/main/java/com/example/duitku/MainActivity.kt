@@ -17,9 +17,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.duitku.ui.navigation.DuitKuNavHost
+import com.example.duitku.uicontroller.DuitKuNavHost
 import com.example.duitku.ui.theme.DuitKuTheme
-import com.example.duitku.ui.viewmodel.SessionViewModel
+import com.example.duitku.viewmodel.SessionViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
