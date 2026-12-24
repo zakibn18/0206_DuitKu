@@ -1,0 +1,241 @@
+package com.example.duitku.uicontroller
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.dimensionResource
+import kotlinx.coroutines.launch
+import com.example.duitku.DuitKuApplication
+import com.example.duitku.modeldata.UserSession
+import com.example.duitku.view.LoginScreen
+import com.example.duitku.view.RegisterScreen
+import com.example.duitku.viewmodel.AuthViewModel
+import com.example.duitku.R
+import com.example.duitku.view.LoadingScreen
+import com.example.duitku.view.PlaceholderScreen
+import com.example.duitku.view.DashboardScreen
+import com.example.duitku.viewmodel.DashboardViewModel
+import com.example.duitku.viewmodel.SessionUiState
+import com.example.duitku.uicontroller.route.Screen
+import kotlinx.coroutines.flow.SharedFlow
+
+@Composable
+fun DuitKuNavHost(
+    sessionState: SessionUiState,
+    sessionExpiredEvent: SharedFlow<Unit>,
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController()
+) {
+    if (sessionState.isLoading) {
+        LoadingScreen(modifier = modifier)
+        return
+    }
+
+    LaunchedEffect(sessionExpiredEvent) {
+        sessionExpiredEvent.collect {
+            navController.navigate(Screen.Login.route) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    val startDestination = when {
+        sessionState.session == null -> Screen.Login.route
+        sessionState.session.isAdmin -> Screen.AdminDashboard.route
+        else -> Screen.Dashboard.route
+    }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val repository = (context.applicationContext as DuitKuApplication).authRepository
+    val dashboardRepository = (context.applicationContext as DuitKuApplication).dashboardRepository
+    val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(repository))
+    val authState by authViewModel.uiState.collectAsState()
+    LaunchedEffect(sessionState.session) {
+        val currentRoute = navController.currentBackStackEntry?.destination?.route
+        if (sessionState.session == null && currentRoute !in listOf(Screen.Login.route, Screen.Register.route)) {
+            navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true }; launchSingleTop = true }
+        }
+        sessionState.session?.let { session -> if (currentRoute in listOf(Screen.Login.route, Screen.Register.route)) {
+            navController.navigate(if (session.isAdmin) Screen.AdminDashboard.route else Screen.Dashboard.route) {
+                popUpTo(Screen.Login.route) { inclusive = true }
+                launchSingleTop = true
+            }
+        } }
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        modifier = modifier
+    ) {
+        composable(Screen.Login.route) {
+            LoginScreen(authState, authViewModel::login, {
+                authViewModel.clearResult()
+                navController.navigate(Screen.Register.route)
+            })
+        }
+        composable(Screen.Register.route) {
+            RegisterScreen(
+                state = authState,
+                onRegister = authViewModel::register,
+                onLogin = { navController.popBackStack() },
+                onRegistered = {
+                    authViewModel.clearResult()
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable(Screen.Dashboard.route) {
+            UserPanel(Screen.Dashboard, sessionState.session, repository, dashboardRepository, navController)
+        }
+        composable(Screen.Transactions.route) {
+            UserPanel(Screen.Transactions, sessionState.session, repository, dashboardRepository, navController)
+        }
+        composable(Screen.Budgets.route) {
+            UserPanel(Screen.Budgets, sessionState.session, repository, dashboardRepository, navController)
+        }
+        composable(Screen.Wallets.route) {
+            UserPanel(Screen.Wallets, sessionState.session, repository, dashboardRepository, navController)
+        }
+        composable(Screen.AdminDashboard.route) {
+            AdminPanel(Screen.AdminDashboard, sessionState.session, repository, navController)
+        }
+        composable(Screen.AdminCategories.route) {
+            AdminPanel(Screen.AdminCategories, sessionState.session, repository, navController)
+        }
+        composable(Screen.AdminUsers.route) {
+            AdminPanel(Screen.AdminUsers, sessionState.session, repository, navController)
+        }
+        composable(Screen.AdminProfile.route) {
+            AdminPanel(Screen.AdminProfile, sessionState.session, repository, navController)
+        }
+    }
+}
+
+@Composable
+private fun UserPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, dashboardRepository: com.example.duitku.repositori.DashboardRepository, navController: NavHostController) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Scaffold(bottomBar = {
+        UserBottomBar(current) { route -> navController.navigate(route.route) { launchSingleTop = true } }
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (current == Screen.Wallets) LogoutAction(R.string.auth_logout_user_caption) { scope.launch { repository.logout() } }
+            if (current == Screen.Dashboard) {
+                val dashboardViewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.factory(dashboardRepository))
+                DashboardScreen(
+                    session = session,
+                    viewModel = dashboardViewModel,
+                    onSeeBudgets = { navController.navigate(Screen.Budgets.route) { launchSingleTop = true } },
+                    onSeeTransactions = { navController.navigate(Screen.Transactions.route) { launchSingleTop = true } },
+                    onOpenProfile = { navController.navigate(Screen.Wallets.route) { launchSingleTop = true } },
+                    modifier = Modifier.weight(1f)
+                )
+            } else PlaceholderScreen(titleResId = when (current) { Screen.Transactions -> R.string.nav_transactions; Screen.Budgets -> R.string.nav_budgets; else -> R.string.nav_wallets }, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun UserBottomBar(current: Screen, onNavigate: (Screen) -> Unit) {
+    val routes = listOf(
+        Triple(Screen.Dashboard, R.string.nav_dashboard_short, R.string.nav_icon_dashboard),
+        Triple(Screen.Transactions, R.string.nav_transactions_short, R.string.nav_icon_transactions),
+        Triple(Screen.Budgets, R.string.nav_budgets_short, R.string.nav_icon_budgets),
+        Triple(Screen.Wallets, R.string.nav_wallets_short, R.string.nav_icon_wallets)
+    )
+    Box(Modifier.fillMaxWidth().height(dimensionResource(R.dimen.dashboard_nav_height)).background(MaterialTheme.colorScheme.surface)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dashboard_nav_horizontal_padding), vertical = dimensionResource(R.dimen.dashboard_nav_top_padding)),
+            verticalAlignment = androidx.compose.ui.Alignment.Top
+        ) {
+            UserNavItem(routes[0].first, routes[0].second, routes[0].third, current == routes[0].first, onNavigate, Modifier.weight(1f))
+            UserNavItem(routes[1].first, routes[1].second, routes[1].third, current == routes[1].first, onNavigate, Modifier.weight(1f))
+            androidx.compose.foundation.layout.Spacer(Modifier.width(dimensionResource(R.dimen.dashboard_fab_size)))
+            UserNavItem(routes[2].first, routes[2].second, routes[2].third, current == routes[2].first, onNavigate, Modifier.weight(1f))
+            UserNavItem(routes[3].first, routes[3].second, routes[3].third, current == routes[3].first, onNavigate, Modifier.weight(1f))
+        }
+        androidx.compose.material3.Surface(
+            onClick = { onNavigate(Screen.Transactions) },
+            modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter).offset(y = -dimensionResource(R.dimen.dashboard_fab_offset)).size(dimensionResource(R.dimen.dashboard_fab_size)),
+            shape = androidx.compose.foundation.shape.CircleShape,
+            color = com.example.duitku.ui.theme.DuitKuOrange,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            shadowElevation = dimensionResource(R.dimen.dashboard_fab_elevation),
+            border = BorderStroke(dimensionResource(R.dimen.dashboard_fab_border), MaterialTheme.colorScheme.surface)
+        ) {
+            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text(stringResource(R.string.dashboard_add_icon), style = MaterialTheme.typography.headlineSmall) }
+        }
+    }
+}
+
+@Composable
+private fun UserNavItem(route: Screen, labelRes: Int, iconRes: Int, selected: Boolean, onNavigate: (Screen) -> Unit, modifier: Modifier) {
+    Column(
+        modifier = modifier.clickable { onNavigate(route) },
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.dashboard_nav_item_gap))
+    ) {
+        Text(stringResource(iconRes), color = if (selected) com.example.duitku.ui.theme.DuitKuNavy else com.example.duitku.ui.theme.DuitKuMuted, style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(labelRes), color = if (selected) com.example.duitku.ui.theme.DuitKuNavy else com.example.duitku.ui.theme.DuitKuMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        if (selected) Box(Modifier.size(dimensionResource(R.dimen.dashboard_nav_indicator_size)).background(com.example.duitku.ui.theme.DuitKuOrange, androidx.compose.foundation.shape.CircleShape))
+    }
+}
+
+@Composable
+private fun AdminPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, navController: NavHostController) {
+    val labels = listOf(Screen.AdminDashboard to R.string.nav_admin_dashboard, Screen.AdminCategories to R.string.nav_admin_categories, Screen.AdminUsers to R.string.nav_admin_users, Screen.AdminProfile to R.string.nav_admin_profile)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Scaffold(bottomBar = { NavigationBar(modifier = Modifier.height(dimensionResource(R.dimen.bottom_nav_height))) {
+        labels.forEach { (route, label) -> NavigationBarItem(selected = current == route, onClick = { navController.navigate(route.route) { launchSingleTop = true } }, icon = { }, label = { Text(stringResource(label)) }) }
+    } }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (current == Screen.AdminProfile) LogoutAction(R.string.auth_logout_admin_caption) { scope.launch { repository.logout() } }
+            PlaceholderScreen(titleResId = labels.first { it.first == current }.second, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun LogoutAction(captionRes: Int, onLogout: () -> Unit) {
+    Card(
+        onClick = onLogout,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.padding_medium), vertical = dimensionResource(R.dimen.padding_small)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.auth_logout_card_radius)),
+        border = BorderStroke(dimensionResource(R.dimen.border_width), MaterialTheme.colorScheme.outline),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.auth_logout_card_padding)),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_item))
+        ) {
+            Box(
+                Modifier.size(dimensionResource(R.dimen.auth_logout_icon_box_size)).clip(RoundedCornerShape(dimensionResource(R.dimen.auth_logout_icon_radius))).background(MaterialTheme.colorScheme.errorContainer),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                Text(stringResource(R.string.auth_logout_icon), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+            }
+            Column {
+                Text(stringResource(R.string.btn_logout), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(captionRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
