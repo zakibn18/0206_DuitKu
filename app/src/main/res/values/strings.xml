@@ -95,4 +95,43 @@
 
     <!-- Foundation Placeholder -->
     <string name="placeholder_route_label">Halaman: %1$s</string>
+    <string name="dashboard_greeting">Halo, %1$s</string>
+    <string name="dashboard_subtitle">Yuk kelola uangmu hari ini.</string>
+    <string name="dashboard_total_balance">Total Saldo</string>
+    <string name="dashboard_balance_hidden">••••••••</string>
+    <string name="dashboard_wallet_count">%1$d dompet</string>
+    <string name="dashboard_income">PEMASUKAN</string>
+    <string name="dashboard_expense">PENGELUARAN</string>
+    <string name="dashboard_budgets">Anggaran Bulan Ini</string>
+    <string name="dashboard_period">%1$s %2$d</string>
+    <string name="dashboard_previous_month">‹</string>
+    <string name="dashboard_next_month">›</string>
+    <string name="dashboard_previous_month_description">Bulan sebelumnya</string>
+    <string name="dashboard_next_month_description">Bulan berikutnya</string>
+    <string name="dashboard_no_budgets">Belum ada anggaran pada periode ini.</string>
+    <string name="dashboard_budget_limit">dari %1$s</string>
+    <string name="dashboard_see_all">Lihat semua</string>
+    <string name="dashboard_recent_transactions">Transaksi Terbaru</string>
+    <string name="dashboard_no_transactions">Belum ada transaksi pada periode ini.</string>
+    <string name="dashboard_hide_balance">Sembunyikan</string>
+    <string name="dashboard_show_balance">Lihat saldo</string>
+    <string name="dashboard_percent">%1$d%%</string>
+    <string name="dashboard_budget_short">ANGGARAN</string>
+    <string name="dashboard_income_amount">+ %1$s</string>
+    <string name="dashboard_expense_amount">− %1$s</string>
+    <string name="dashboard_transaction_meta">%1$s · %2$s</string>
+    <string name="dashboard_avatar_fallback">D</string>
+    <string name="dashboard_category_icon">●</string>
+    <string name="dashboard_transport_icon">↗</string>
+    <string name="dashboard_income_icon">↙</string>
+    <string name="dashboard_expense_icon">−</string>
+    <string name="dashboard_add_icon">+</string>
+    <string name="nav_dashboard_short">Dasbor</string>
+    <string name="nav_transactions_short">Transaksi</string>
+    <string name="nav_budgets_short">Anggaran</string>
+    <string name="nav_wallets_short">Dompet</string>
+    <string name="nav_icon_dashboard">⌂</string>
+    <string name="nav_icon_transactions">▤</string>
+    <string name="nav_icon_budgets">◎</string>
+    <string name="nav_icon_wallets">▣</string>
 </resources>
