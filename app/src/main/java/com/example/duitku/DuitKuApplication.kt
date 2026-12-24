@@ -1,9 +1,10 @@
 package com.example.duitku
 
 import android.app.Application
-import com.example.duitku.data.local.SessionManager
-import com.example.duitku.data.remote.ApiClient
-import com.example.duitku.data.repository.AuthRepository
+import com.example.duitku.repositori.SessionManager
+import com.example.duitku.apiservice.ApiClient
+import com.example.duitku.repositori.AuthRepository
+import com.example.duitku.repositori.DashboardRepository
 
 class DuitKuApplication : Application() {
     val sessionManager: SessionManager by lazy { SessionManager(applicationContext) }
@@ -14,4 +15,5 @@ class DuitKuApplication : Application() {
             sessionManager = sessionManager
         )
     }
+    val dashboardRepository: DashboardRepository by lazy { DashboardRepository(apiClient.dashboardApiService) }
 }
