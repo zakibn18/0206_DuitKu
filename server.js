@@ -16,6 +16,12 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  console.log(`${req.method} ${req.path} started`);
+  res.on('finish', () => console.log(`${req.method} ${req.path} ${res.statusCode} ${Date.now() - startedAt}ms`));
+  next();
+});
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
