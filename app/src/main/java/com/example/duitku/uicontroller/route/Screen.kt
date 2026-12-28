@@ -8,6 +8,9 @@ sealed class Screen(val route: String) {
     // User Bottom Nav
     data object Dashboard : Screen("dashboard")
     data object Transactions : Screen("transactions")
+    data object TransactionForm : Screen("transaction/form/{id}") {
+        fun create(id: String? = null) = "transaction/form/${id ?: "new"}"
+    }
     data object Budgets : Screen("budgets")
     data object Wallets : Screen("wallets")
 

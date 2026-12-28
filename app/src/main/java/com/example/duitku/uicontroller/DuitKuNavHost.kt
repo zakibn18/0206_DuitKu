@@ -5,6 +5,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -32,6 +34,9 @@ import com.example.duitku.view.PlaceholderScreen
 import com.example.duitku.view.DashboardScreen
 import com.example.duitku.viewmodel.DashboardViewModel
 import com.example.duitku.viewmodel.SessionUiState
+import com.example.duitku.viewmodel.TransactionViewModel
+import com.example.duitku.view.TransactionFormScreen
+import com.example.duitku.view.TransactionScreen
 import com.example.duitku.uicontroller.route.Screen
 import kotlinx.coroutines.flow.SharedFlow
 
@@ -65,7 +70,9 @@ fun DuitKuNavHost(
     val context = androidx.compose.ui.platform.LocalContext.current
     val repository = (context.applicationContext as DuitKuApplication).authRepository
     val dashboardRepository = (context.applicationContext as DuitKuApplication).dashboardRepository
+    val transactionRepository = (context.applicationContext as DuitKuApplication).transactionRepository
     val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(repository))
+    val transactionViewModel: TransactionViewModel = viewModel(factory = TransactionViewModel.factory(transactionRepository))
     val authState by authViewModel.uiState.collectAsState()
     LaunchedEffect(sessionState.session) {
         val currentRoute = navController.currentBackStackEntry?.destination?.route
@@ -103,16 +110,20 @@ fun DuitKuNavHost(
             )
         }
         composable(Screen.Dashboard.route) {
-            UserPanel(Screen.Dashboard, sessionState.session, repository, dashboardRepository, navController)
+            UserPanel(Screen.Dashboard, sessionState.session, repository, dashboardRepository, transactionViewModel, navController)
         }
         composable(Screen.Transactions.route) {
-            UserPanel(Screen.Transactions, sessionState.session, repository, dashboardRepository, navController)
+            UserPanel(Screen.Transactions, sessionState.session, repository, dashboardRepository, transactionViewModel, navController)
         }
         composable(Screen.Budgets.route) {
-            UserPanel(Screen.Budgets, sessionState.session, repository, dashboardRepository, navController)
+            UserPanel(Screen.Budgets, sessionState.session, repository, dashboardRepository, transactionViewModel, navController)
         }
         composable(Screen.Wallets.route) {
-            UserPanel(Screen.Wallets, sessionState.session, repository, dashboardRepository, navController)
+            UserPanel(Screen.Wallets, sessionState.session, repository, dashboardRepository, transactionViewModel, navController)
+        }
+        composable(Screen.TransactionForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
+            TransactionFormScreen(transactionViewModel, id) { navController.popBackStack() }
         }
         composable(Screen.AdminDashboard.route) {
             AdminPanel(Screen.AdminDashboard, sessionState.session, repository, navController)
@@ -130,10 +141,10 @@ fun DuitKuNavHost(
 }
 
 @Composable
-private fun UserPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, dashboardRepository: com.example.duitku.repositori.DashboardRepository, navController: NavHostController) {
+private fun UserPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, dashboardRepository: com.example.duitku.repositori.DashboardRepository, transactionViewModel: TransactionViewModel, navController: NavHostController) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     Scaffold(bottomBar = {
-        UserBottomBar(current) { route -> navController.navigate(route.route) { launchSingleTop = true } }
+        UserBottomBar(current, onNavigate = { route -> navController.navigate(route.route) { launchSingleTop = true } }, onAdd = { navController.navigate(Screen.TransactionForm.create()) })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (current == Screen.Wallets) LogoutAction(R.string.auth_logout_user_caption) { scope.launch { repository.logout() } }
@@ -147,13 +158,19 @@ private fun UserPanel(current: Screen, session: UserSession?, repository: com.ex
                     onOpenProfile = { navController.navigate(Screen.Wallets.route) { launchSingleTop = true } },
                     modifier = Modifier.weight(1f)
                 )
-            } else PlaceholderScreen(titleResId = when (current) { Screen.Transactions -> R.string.nav_transactions; Screen.Budgets -> R.string.nav_budgets; else -> R.string.nav_wallets }, modifier = Modifier.weight(1f))
+            } else if (current == Screen.Transactions) {
+                TransactionScreen(
+                    viewModel = transactionViewModel,
+                    onEdit = { id -> navController.navigate(Screen.TransactionForm.create(id)) },
+                    modifier = Modifier.weight(1f)
+                )
+            } else PlaceholderScreen(titleResId = when (current) { Screen.Budgets -> R.string.nav_budgets; else -> R.string.nav_wallets }, modifier = Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun UserBottomBar(current: Screen, onNavigate: (Screen) -> Unit) {
+private fun UserBottomBar(current: Screen, onNavigate: (Screen) -> Unit, onAdd: () -> Unit) {
     val routes = listOf(
         Triple(Screen.Dashboard, R.string.nav_dashboard_short, R.string.nav_icon_dashboard),
         Triple(Screen.Transactions, R.string.nav_transactions_short, R.string.nav_icon_transactions),
@@ -172,7 +189,7 @@ private fun UserBottomBar(current: Screen, onNavigate: (Screen) -> Unit) {
             UserNavItem(routes[3].first, routes[3].second, routes[3].third, current == routes[3].first, onNavigate, Modifier.weight(1f))
         }
         androidx.compose.material3.Surface(
-            onClick = { onNavigate(Screen.Transactions) },
+            onClick = onAdd,
             modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter).offset(y = -dimensionResource(R.dimen.dashboard_fab_offset)).size(dimensionResource(R.dimen.dashboard_fab_size)),
             shape = androidx.compose.foundation.shape.CircleShape,
             color = com.example.duitku.ui.theme.DuitKuOrange,
