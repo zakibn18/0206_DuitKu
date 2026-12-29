@@ -44,6 +44,13 @@ class ReportFileRepository(private val directory: File) {
         output.use { target -> source.inputStream().use { it.copyTo(target) } }
     }
 
+    fun delete(name: String) {
+        require(name.matches(FILE_NAME))
+        val file = File(directory, name)
+        require(file.isFile && file.canonicalFile.parentFile == directory.canonicalFile)
+        check(file.delete())
+    }
+
     private fun escape(value: String): String = if (value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"${value.replace("\"", "\"\"")}\"" else value
 
     private fun parse(csv: String): List<List<String>> {

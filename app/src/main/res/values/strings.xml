@@ -339,4 +339,8 @@
     <string name="report_download_action">Unduh CSV</string>
     <string name="report_download_success">File CSV berhasil disimpan ke lokasi pilihan.</string>
     <string name="report_error_download">File CSV gagal disalin ke lokasi pilihan.</string>
+    <string name="report_delete_title">Hapus laporan CSV?</string>
+    <string name="report_delete_message">File %1$s akan dihapus dari penyimpanan aplikasi. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="report_delete_success">File CSV berhasil dihapus dari penyimpanan aplikasi.</string>
+    <string name="report_delete_error">File CSV gagal dihapus. Coba lagi.</string>
 </resources>

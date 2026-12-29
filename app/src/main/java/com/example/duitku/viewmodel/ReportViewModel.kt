@@ -30,7 +30,8 @@ data class ReportUiState(
     val rows: List<ReportRow> = emptyList(),
     val errorResId: Int? = null,
     val savedName: String? = null,
-    val downloadComplete: Boolean = false
+    val downloadComplete: Boolean = false,
+    val noticeResId: Int? = null
 )
 
 class ReportViewModel(private val transactions: TransactionRepository, directory: File) : ViewModel() {
@@ -82,7 +83,19 @@ class ReportViewModel(private val transactions: TransactionRepository, directory
     fun download(name: String, resolver: ContentResolver, destination: Uri) {
         viewModelScope.launch {
             val copied = withContext(Dispatchers.IO) { runCatching { storage.copyTo(name, resolver, destination) }.isSuccess }
-            _uiState.value = _uiState.value.copy(downloadComplete = copied, errorResId = if (copied) null else R.string.report_error_download)
+            _uiState.value = _uiState.value.copy(downloadComplete = copied, noticeResId = null, errorResId = if (copied) null else R.string.report_error_download)
+        }
+    }
+
+    fun delete(name: String) {
+        viewModelScope.launch {
+            val deleted = withContext(Dispatchers.IO) { runCatching { storage.delete(name) }.isSuccess }
+            _uiState.value = _uiState.value.copy(
+                files = if (deleted) storage.list() else _uiState.value.files,
+                savedName = if (deleted && _uiState.value.savedName == name) null else _uiState.value.savedName,
+                noticeResId = if (deleted) R.string.report_delete_success else null,
+                errorResId = if (deleted) null else R.string.report_delete_error
+            )
         }
     }
 

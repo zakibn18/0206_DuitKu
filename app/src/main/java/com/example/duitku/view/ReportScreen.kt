@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +30,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -47,6 +51,7 @@ import java.util.Locale
 @Composable
 fun ReportScreen(viewModel: ReportViewModel, onBack: () -> Unit, onPreview: (String) -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var deleteTarget by remember { mutableStateOf<ReportFile?>(null) }
     val monthName = DateFormatSymbols(Locale("id", "ID")).months[state.month - 1]
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.report_page_padding), vertical = dimensionResource(R.dimen.report_header_padding)), verticalAlignment = Alignment.CenterVertically) {
@@ -71,6 +76,7 @@ fun ReportScreen(viewModel: ReportViewModel, onBack: () -> Unit, onPreview: (Str
                 }
             }
             state.errorResId?.let { Text(stringResource(it), Modifier.padding(top = dimensionResource(R.dimen.report_message_top)), color = MaterialTheme.colorScheme.error) }
+            state.noticeResId?.let { Text(stringResource(it), Modifier.padding(top = dimensionResource(R.dimen.report_message_top)), color = MaterialTheme.colorScheme.tertiary) }
             state.savedName?.let { name ->
                 Card(Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.report_message_top)), shape = RoundedCornerShape(dimensionResource(R.dimen.report_message_radius)), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
                     Text(stringResource(R.string.report_saved, name), Modifier.padding(dimensionResource(R.dimen.report_message_padding)), color = MaterialTheme.colorScheme.onTertiaryContainer, style = MaterialTheme.typography.bodySmall)
@@ -82,7 +88,7 @@ fun ReportScreen(viewModel: ReportViewModel, onBack: () -> Unit, onPreview: (Str
             }
             if (state.loading && state.transactions.isEmpty()) Box(Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.padding_large)), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             if (state.files.isEmpty()) Text(stringResource(R.string.report_history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            state.files.forEach { file -> ReportFileCard(file, onClick = { onPreview(file.name) }) }
+            state.files.forEach { file -> ReportFileCard(file, onClick = { onPreview(file.name) }, onDelete = { deleteTarget = file }) }
             Card(Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.report_format_top), bottom = dimensionResource(R.dimen.report_bottom_spacing)), shape = RoundedCornerShape(dimensionResource(R.dimen.report_message_radius)), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(dimensionResource(R.dimen.report_message_padding))) {
                     Text(stringResource(R.string.report_format_title), style = MaterialTheme.typography.titleSmall)
@@ -91,18 +97,27 @@ fun ReportScreen(viewModel: ReportViewModel, onBack: () -> Unit, onPreview: (Str
             }
         }
     }
+    deleteTarget?.let { file ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text(stringResource(R.string.report_delete_title)) },
+            text = { Text(stringResource(R.string.report_delete_message, file.name)) },
+            confirmButton = { TextButton(onClick = { deleteTarget = null; viewModel.delete(file.name) }) { Text(stringResource(R.string.btn_delete)) } },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.btn_cancel)) } }
+        )
+    }
 }
 
 @Composable
-private fun ReportFileCard(file: ReportFile, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(bottom = dimensionResource(R.dimen.report_file_gap)).clickable(onClick = onClick), shape = RoundedCornerShape(dimensionResource(R.dimen.report_file_radius)), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+private fun ReportFileCard(file: ReportFile, onClick: () -> Unit, onDelete: () -> Unit) {
+    Card(Modifier.fillMaxWidth().padding(bottom = dimensionResource(R.dimen.report_file_gap)), shape = RoundedCornerShape(dimensionResource(R.dimen.report_file_radius)), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Row(Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.report_file_padding)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.report_file_gap))) {
             Surface(shape = RoundedCornerShape(dimensionResource(R.dimen.report_file_icon_radius)), color = MaterialTheme.colorScheme.primaryContainer) { Text(stringResource(R.string.report_file_icon), Modifier.padding(dimensionResource(R.dimen.report_file_icon_padding)), color = MaterialTheme.colorScheme.onPrimaryContainer) }
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).clickable(onClick = onClick)) {
                 Text(file.name, style = MaterialTheme.typography.labelLarge)
                 Text(stringResource(R.string.report_file_meta, bytesLabel(file.sizeBytes), SimpleDateFormat("dd MMM yyyy", Locale("id", "ID")).format(Date(file.modifiedAt))), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(stringResource(R.string.profile_chevron), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = onDelete) { Text(stringResource(R.string.btn_delete), color = MaterialTheme.colorScheme.error) }
         }
     }
 }
