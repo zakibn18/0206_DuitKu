@@ -384,4 +384,6 @@
     <string name="admin_nav_icon_categories">▦</string>
     <string name="admin_nav_icon_users">♙</string>
     <string name="admin_nav_icon_profile">◉</string>
+    <string name="date_picker_action">Pilih</string>
+    <string name="currency_rupiah_prefix">Rp</string>
 </resources>

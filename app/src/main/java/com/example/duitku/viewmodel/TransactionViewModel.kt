@@ -120,7 +120,7 @@ class TransactionViewModel(private val repository: TransactionRepository) : View
     private fun TransactionUiState.withForm(value: TransactionDto, options: TransactionFormOptions) = copy(
         formLoading = false,
         type = value.type,
-        amount = value.amount.toString(),
+        amount = value.amount.toMoneyInput(),
         date = value.transactionDate,
         walletId = value.walletId,
         categoryId = value.categoryId,

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -43,7 +42,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duitku.R
 import com.example.duitku.modeldata.TransactionDto
@@ -191,8 +189,8 @@ fun TransactionFormScreen(viewModel: TransactionViewModel, transactionId: String
             }
             Spacer(Modifier.height(dimensionResource(R.dimen.transaction_form_section_gap)))
             Text(stringResource(if (state.type == "income") R.string.transaction_income_amount_label else R.string.transaction_expense_amount_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(value = state.amount, onValueChange = viewModel::setAmount, modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), label = { Text(stringResource(R.string.transaction_amount_label)) }, isError = state.amountErrorResId != null, supportingText = state.amountErrorResId?.let { { Text(stringResource(it)) } })
-            OutlinedTextField(value = state.date, onValueChange = viewModel::setDate, modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.transaction_field_gap)), singleLine = true, label = { Text(stringResource(R.string.transaction_date_label)) }, placeholder = { Text(stringResource(R.string.transaction_date_hint)) }, isError = state.dateErrorResId != null, supportingText = state.dateErrorResId?.let { { Text(stringResource(it)) } })
+            RupiahAmountField(state.amount, viewModel::setAmount, R.string.transaction_amount_label, state.amountErrorResId)
+            DatePickerField(state.date, R.string.transaction_date_label, state.dateErrorResId, R.dimen.transaction_field_gap, viewModel::setDate)
             TransactionDropdown(
                 label = R.string.transaction_category_label,
                 selected = categories.firstOrNull { it.id == state.categoryId }?.name.orEmpty(),

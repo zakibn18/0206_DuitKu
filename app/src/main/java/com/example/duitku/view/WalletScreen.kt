@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -42,7 +41,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duitku.R
 import com.example.duitku.modeldata.WalletDto
@@ -174,7 +172,7 @@ fun WalletFormScreen(viewModel: WalletViewModel, walletId: String?, onDone: () -
                     if (rowTypes.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            OutlinedTextField(value = state.balance, onValueChange = viewModel::setBalance, modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.wallet_field_top)), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), label = { Text(stringResource(if (isEdit) R.string.wallet_balance_label else R.string.wallet_initial_balance_label)) }, isError = state.balanceErrorResId != null, supportingText = state.balanceErrorResId?.let { { Text(stringResource(it)) } })
+            RupiahAmountField(state.balance, viewModel::setBalance, if (isEdit) R.string.wallet_balance_label else R.string.wallet_initial_balance_label, state.balanceErrorResId, Modifier.padding(top = dimensionResource(R.dimen.wallet_field_top)))
             Text(stringResource(R.string.wallet_balance_help), Modifier.padding(top = dimensionResource(R.dimen.wallet_help_top)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             state.formErrorResId?.let { Text(stringResource(it), Modifier.padding(top = dimensionResource(R.dimen.spacing_small)), color = MaterialTheme.colorScheme.error) }
             Spacer(Modifier.height(dimensionResource(R.dimen.wallet_bottom_spacing)))

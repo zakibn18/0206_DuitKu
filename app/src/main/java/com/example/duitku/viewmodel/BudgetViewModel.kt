@@ -79,7 +79,7 @@ class BudgetViewModel(private val repository: BudgetRepository) : ViewModel() {
             yearErrorResId = null,
             budgetId = id,
             categoryId = existing?.categoryId.orEmpty(),
-            amountLimit = existing?.amountLimit?.toString().orEmpty(),
+            amountLimit = existing?.amountLimit?.toMoneyInput().orEmpty(),
             formMonth = existing?.month ?: _uiState.value.month,
             formYear = (existing?.year ?: _uiState.value.year).toString(),
             categories = emptyList()

@@ -55,7 +55,7 @@ class WalletViewModel(private val repository: WalletRepository) : ViewModel() {
             walletId = id,
             name = existing?.name.orEmpty(),
             type = existing?.type ?: "Tunai",
-            balance = existing?.balance?.toString() ?: "0",
+            balance = existing?.balance?.toMoneyInput() ?: "0",
             formSaving = false,
             formSaved = false,
             formErrorResId = if (id != null && existing == null) R.string.error_not_found else null,

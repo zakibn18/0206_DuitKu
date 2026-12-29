@@ -221,7 +221,7 @@ fun BudgetFormScreen(viewModel: BudgetViewModel, budgetId: String?, onDone: () -
                     OutlinedTextField(value = state.formYear, onValueChange = viewModel::setYear, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), label = { Text(stringResource(R.string.budget_year_label)) }, isError = state.yearErrorResId != null, supportingText = state.yearErrorResId?.let { { Text(stringResource(it)) } })
                 }
             }
-            OutlinedTextField(value = state.amountLimit, onValueChange = viewModel::setAmount, modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.budget_field_top)), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), label = { Text(stringResource(R.string.budget_amount_label)) }, isError = state.amountErrorResId != null, supportingText = state.amountErrorResId?.let { { Text(stringResource(it)) } })
+            RupiahAmountField(state.amountLimit, viewModel::setAmount, R.string.budget_amount_label, state.amountErrorResId, Modifier.padding(top = dimensionResource(R.dimen.budget_field_top)))
             state.formErrorResId?.let { Text(stringResource(it), Modifier.padding(top = dimensionResource(R.dimen.spacing_small)), color = MaterialTheme.colorScheme.error) }
             Spacer(Modifier.height(dimensionResource(R.dimen.budget_bottom_spacing)))
         }

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -41,7 +40,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duitku.R
 import com.example.duitku.modeldata.SavingsGoalDto
@@ -116,7 +114,7 @@ fun SavingsGoalScreen(viewModel: SavingsGoalViewModel, onEdit: (String) -> Unit,
                 Column {
                     if (goal != null) Text(stringResource(R.string.goal_deposit_subtitle, goal.name), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.goal_deposit_independent), Modifier.padding(top = dimensionResource(R.dimen.goal_deposit_hint_top)), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
-                    OutlinedTextField(value = state.depositAmount, onValueChange = viewModel::setDepositAmount, modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.goal_deposit_field_top)), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), label = { Text(stringResource(R.string.goal_deposit_amount_label)) }, isError = state.depositErrorResId != null, supportingText = state.depositErrorResId?.let { { Text(stringResource(it)) } })
+                    RupiahAmountField(state.depositAmount, viewModel::setDepositAmount, R.string.goal_deposit_amount_label, state.depositErrorResId, Modifier.padding(top = dimensionResource(R.dimen.goal_deposit_field_top)))
                 }
             },
             confirmButton = { TextButton(onClick = viewModel::deposit, enabled = !state.depositSaving) { if (state.depositSaving) CircularProgressIndicator(Modifier.size(dimensionResource(R.dimen.goal_save_indicator_size))) else Text(stringResource(R.string.goal_deposit_save)) } },
@@ -192,9 +190,9 @@ fun SavingsGoalFormScreen(viewModel: SavingsGoalViewModel, goalId: String?, onDo
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = dimensionResource(R.dimen.goal_page_padding))) {
             OutlinedTextField(value = state.name, onValueChange = viewModel::setName, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.goal_name_label)) }, isError = state.nameErrorResId != null, supportingText = state.nameErrorResId?.let { { Text(stringResource(it)) } })
-            OutlinedTextField(value = state.targetAmount, onValueChange = viewModel::setTargetAmount, modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.goal_field_top)), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), label = { Text(stringResource(R.string.goal_target_label)) }, isError = state.targetErrorResId != null, supportingText = state.targetErrorResId?.let { { Text(stringResource(it)) } })
-            OutlinedTextField(value = state.currentAmount, onValueChange = viewModel::setCurrentAmount, modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.goal_field_top)), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), label = { Text(stringResource(R.string.goal_current_label)) }, isError = state.currentErrorResId != null, supportingText = state.currentErrorResId?.let { { Text(stringResource(it)) } })
-            OutlinedTextField(value = state.deadline, onValueChange = viewModel::setDeadline, modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.goal_field_top)), singleLine = true, label = { Text(stringResource(R.string.goal_deadline_label)) }, placeholder = { Text(stringResource(R.string.goal_deadline_hint)) }, isError = state.deadlineErrorResId != null, supportingText = state.deadlineErrorResId?.let { { Text(stringResource(it)) } })
+            RupiahAmountField(state.targetAmount, viewModel::setTargetAmount, R.string.goal_target_label, state.targetErrorResId, Modifier.padding(top = dimensionResource(R.dimen.goal_field_top)))
+            RupiahAmountField(state.currentAmount, viewModel::setCurrentAmount, R.string.goal_current_label, state.currentErrorResId, Modifier.padding(top = dimensionResource(R.dimen.goal_field_top)))
+            DatePickerField(state.deadline, R.string.goal_deadline_label, state.deadlineErrorResId, R.dimen.goal_field_top, viewModel::setDeadline)
             Text(stringResource(R.string.goal_deposit_independent), Modifier.padding(top = dimensionResource(R.dimen.goal_form_hint_top)), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
             state.formErrorResId?.let { Text(stringResource(it), Modifier.padding(top = dimensionResource(R.dimen.spacing_small)), color = MaterialTheme.colorScheme.error) }
             Spacer(Modifier.height(dimensionResource(R.dimen.goal_bottom_spacing)))
