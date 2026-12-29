@@ -323,11 +323,25 @@ const createTransaction = async (req, res) => {
       });
     }
 
-    const delta = getBalanceDelta(type, amount);
-    await client.query(
-      'UPDATE wallets SET balance = balance + $1 WHERE id = $2 AND user_id = $3',
-      [delta, wallet_id, userId]
-    );
+    const balanceResult = type === 'expense'
+      ? await client.query(
+          `UPDATE wallets SET balance = balance - $1
+           WHERE id = $2 AND user_id = $3 AND balance >= $1`,
+          [amount, wallet_id, userId]
+        )
+      : await client.query(
+          'UPDATE wallets SET balance = balance + $1 WHERE id = $2 AND user_id = $3',
+          [amount, wallet_id, userId]
+        );
+
+    if (balanceResult.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        success: false,
+        message: 'Saldo dompet tidak mencukupi untuk transaksi ini.',
+        code: 'INSUFFICIENT_WALLET_BALANCE',
+      });
+    }
 
     const insertResult = await client.query(
       `INSERT INTO transactions (user_id, wallet_id, category_id, type, amount, transaction_date, note)
@@ -441,12 +455,26 @@ const updateTransaction = async (req, res) => {
       [reverseOldDelta, oldTrx.wallet_id, userId]
     );
 
-    // Apply new transaction effect on target wallet
-    const newDelta = getBalanceDelta(nextType, nextAmount);
-    await client.query(
-      'UPDATE wallets SET balance = balance + $1 WHERE id = $2 AND user_id = $3',
-      [newDelta, nextWalletId, userId]
-    );
+    // Apply the new effect only when the wallet can cover an expense.
+    const newBalanceResult = nextType === 'expense'
+      ? await client.query(
+          `UPDATE wallets SET balance = balance - $1
+           WHERE id = $2 AND user_id = $3 AND balance >= $1`,
+          [nextAmount, nextWalletId, userId]
+        )
+      : await client.query(
+          'UPDATE wallets SET balance = balance + $1 WHERE id = $2 AND user_id = $3',
+          [nextAmount, nextWalletId, userId]
+        );
+
+    if (newBalanceResult.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        success: false,
+        message: 'Saldo dompet tidak mencukupi untuk transaksi ini.',
+        code: 'INSUFFICIENT_WALLET_BALANCE',
+      });
+    }
 
     await client.query(
       `UPDATE transactions

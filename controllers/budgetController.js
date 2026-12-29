@@ -103,7 +103,7 @@ const createBudget = async (req, res) => {
     if (!Number.isInteger(parsedMonth) || parsedMonth < 1 || parsedMonth > 12) {
       return res.status(400).json({ success: false, message: 'Bulan harus berupa angka 1 sampai 12.' });
     }
-    if (!Number.isInteger(parsedYear) || parsedYear < 2000) {
+    if (!Number.isInteger(parsedYear) || parsedYear < 2000 || parsedYear > 32767) {
       return res.status(400).json({ success: false, message: 'Tahun anggaran tidak valid.' });
     }
     if (!Number.isFinite(parsedLimit) || parsedLimit <= 0) {
