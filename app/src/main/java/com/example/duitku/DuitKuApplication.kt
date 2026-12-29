@@ -6,6 +6,8 @@ import com.example.duitku.apiservice.ApiClient
 import com.example.duitku.repositori.AuthRepository
 import com.example.duitku.repositori.DashboardRepository
 import com.example.duitku.repositori.TransactionRepository
+import com.example.duitku.repositori.BudgetRepository
+import com.example.duitku.repositori.SavingsGoalRepository
 
 class DuitKuApplication : Application() {
     val sessionManager: SessionManager by lazy { SessionManager(applicationContext) }
@@ -18,4 +20,6 @@ class DuitKuApplication : Application() {
     }
     val dashboardRepository: DashboardRepository by lazy { DashboardRepository(apiClient.dashboardApiService) }
     val transactionRepository: TransactionRepository by lazy { TransactionRepository(apiClient.transactionApiService) }
+    val budgetRepository: BudgetRepository by lazy { BudgetRepository(apiClient.budgetApiService, apiClient.transactionApiService) }
+    val savingsGoalRepository: SavingsGoalRepository by lazy { SavingsGoalRepository(apiClient.savingsGoalApiService) }
 }

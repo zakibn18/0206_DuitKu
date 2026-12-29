@@ -55,6 +55,8 @@ class ApiClient(
     val authApiService: AuthApiService = retrofit.create(AuthApiService::class.java)
     val dashboardApiService: DashboardApiService = retrofit.create(DashboardApiService::class.java)
     val transactionApiService: TransactionApiService = retrofit.create(TransactionApiService::class.java)
+    val budgetApiService: BudgetApiService = retrofit.create(BudgetApiService::class.java)
+    val savingsGoalApiService: SavingsGoalApiService = retrofit.create(SavingsGoalApiService::class.java)
 
     companion object {
         private const val TIMEOUT_SECONDS = 30L

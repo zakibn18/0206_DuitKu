@@ -35,8 +35,14 @@ import com.example.duitku.view.DashboardScreen
 import com.example.duitku.viewmodel.DashboardViewModel
 import com.example.duitku.viewmodel.SessionUiState
 import com.example.duitku.viewmodel.TransactionViewModel
+import com.example.duitku.viewmodel.BudgetViewModel
+import com.example.duitku.viewmodel.SavingsGoalViewModel
 import com.example.duitku.view.TransactionFormScreen
 import com.example.duitku.view.TransactionScreen
+import com.example.duitku.view.BudgetFormScreen
+import com.example.duitku.view.BudgetScreen
+import com.example.duitku.view.SavingsGoalFormScreen
+import com.example.duitku.view.SavingsGoalScreen
 import com.example.duitku.uicontroller.route.Screen
 import kotlinx.coroutines.flow.SharedFlow
 
@@ -71,8 +77,12 @@ fun DuitKuNavHost(
     val repository = (context.applicationContext as DuitKuApplication).authRepository
     val dashboardRepository = (context.applicationContext as DuitKuApplication).dashboardRepository
     val transactionRepository = (context.applicationContext as DuitKuApplication).transactionRepository
+    val budgetRepository = (context.applicationContext as DuitKuApplication).budgetRepository
+    val savingsGoalRepository = (context.applicationContext as DuitKuApplication).savingsGoalRepository
     val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(repository))
     val transactionViewModel: TransactionViewModel = viewModel(factory = TransactionViewModel.factory(transactionRepository))
+    val budgetViewModel: BudgetViewModel = viewModel(factory = BudgetViewModel.factory(budgetRepository))
+    val savingsGoalViewModel: SavingsGoalViewModel = viewModel(factory = SavingsGoalViewModel.factory(savingsGoalRepository))
     val authState by authViewModel.uiState.collectAsState()
     LaunchedEffect(sessionState.session) {
         val currentRoute = navController.currentBackStackEntry?.destination?.route
@@ -110,20 +120,31 @@ fun DuitKuNavHost(
             )
         }
         composable(Screen.Dashboard.route) {
-            UserPanel(Screen.Dashboard, sessionState.session, repository, dashboardRepository, transactionViewModel, navController)
+            UserPanel(Screen.Dashboard, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
         }
         composable(Screen.Transactions.route) {
-            UserPanel(Screen.Transactions, sessionState.session, repository, dashboardRepository, transactionViewModel, navController)
+            UserPanel(Screen.Transactions, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
         }
         composable(Screen.Budgets.route) {
-            UserPanel(Screen.Budgets, sessionState.session, repository, dashboardRepository, transactionViewModel, navController)
+            UserPanel(Screen.Budgets, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
+        }
+        composable(Screen.SavingsGoals.route) {
+            UserPanel(Screen.SavingsGoals, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
         }
         composable(Screen.Wallets.route) {
-            UserPanel(Screen.Wallets, sessionState.session, repository, dashboardRepository, transactionViewModel, navController)
+            UserPanel(Screen.Wallets, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
         }
         composable(Screen.TransactionForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
             val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
             TransactionFormScreen(transactionViewModel, id) { navController.popBackStack() }
+        }
+        composable(Screen.BudgetForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
+            BudgetFormScreen(budgetViewModel, id) { navController.popBackStack() }
+        }
+        composable(Screen.SavingsGoalForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
+            SavingsGoalFormScreen(savingsGoalViewModel, id) { navController.popBackStack() }
         }
         composable(Screen.AdminDashboard.route) {
             AdminPanel(Screen.AdminDashboard, sessionState.session, repository, navController)
@@ -141,7 +162,7 @@ fun DuitKuNavHost(
 }
 
 @Composable
-private fun UserPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, dashboardRepository: com.example.duitku.repositori.DashboardRepository, transactionViewModel: TransactionViewModel, navController: NavHostController) {
+private fun UserPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, dashboardRepository: com.example.duitku.repositori.DashboardRepository, transactionViewModel: TransactionViewModel, budgetViewModel: BudgetViewModel, savingsGoalViewModel: SavingsGoalViewModel, navController: NavHostController) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     Scaffold(bottomBar = {
         UserBottomBar(current, onNavigate = { route -> navController.navigate(route.route) { launchSingleTop = true } }, onAdd = { navController.navigate(Screen.TransactionForm.create()) })
@@ -164,7 +185,23 @@ private fun UserPanel(current: Screen, session: UserSession?, repository: com.ex
                     onEdit = { id -> navController.navigate(Screen.TransactionForm.create(id)) },
                     modifier = Modifier.weight(1f)
                 )
-            } else PlaceholderScreen(titleResId = when (current) { Screen.Budgets -> R.string.nav_budgets; else -> R.string.nav_wallets }, modifier = Modifier.weight(1f))
+            } else if (current == Screen.Budgets) {
+                BudgetScreen(
+                    viewModel = budgetViewModel,
+                    onEdit = { id -> navController.navigate(Screen.BudgetForm.create(id)) },
+                    onAdd = { navController.navigate(Screen.BudgetForm.create()) },
+                    onGoals = { navController.navigate(Screen.SavingsGoals.route) { launchSingleTop = true } },
+                    modifier = Modifier.weight(1f)
+                )
+            } else if (current == Screen.SavingsGoals) {
+                SavingsGoalScreen(
+                    viewModel = savingsGoalViewModel,
+                    onEdit = { id -> navController.navigate(Screen.SavingsGoalForm.create(id)) },
+                    onAdd = { navController.navigate(Screen.SavingsGoalForm.create()) },
+                    onBudgets = { navController.navigate(Screen.Budgets.route) { launchSingleTop = true } },
+                    modifier = Modifier.weight(1f)
+                )
+            } else PlaceholderScreen(titleResId = R.string.nav_wallets, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -185,7 +222,7 @@ private fun UserBottomBar(current: Screen, onNavigate: (Screen) -> Unit, onAdd: 
             UserNavItem(routes[0].first, routes[0].second, routes[0].third, current == routes[0].first, onNavigate, Modifier.weight(1f))
             UserNavItem(routes[1].first, routes[1].second, routes[1].third, current == routes[1].first, onNavigate, Modifier.weight(1f))
             androidx.compose.foundation.layout.Spacer(Modifier.width(dimensionResource(R.dimen.dashboard_fab_size)))
-            UserNavItem(routes[2].first, routes[2].second, routes[2].third, current == routes[2].first, onNavigate, Modifier.weight(1f))
+            UserNavItem(routes[2].first, routes[2].second, routes[2].third, current == routes[2].first || current == Screen.SavingsGoals, onNavigate, Modifier.weight(1f))
             UserNavItem(routes[3].first, routes[3].second, routes[3].third, current == routes[3].first, onNavigate, Modifier.weight(1f))
         }
         androidx.compose.material3.Surface(
