@@ -20,6 +20,14 @@ sealed class Screen(val route: String) {
         fun create(id: String? = null) = "savings-goals/form/${id ?: "new"}"
     }
     data object Wallets : Screen("wallets")
+    data object Profile : Screen("profile")
+    data object Categories : Screen("categories")
+    data object CategoryForm : Screen("categories/form/{id}") {
+        fun create(id: String? = null) = "categories/form/${id ?: "new"}"
+    }
+    data object WalletForm : Screen("wallets/form/{id}") {
+        fun create(id: String? = null) = "wallets/form/${id ?: "new"}"
+    }
 
     // Admin Bottom Nav
     data object AdminDashboard : Screen("admin/dashboard")

@@ -37,12 +37,19 @@ import com.example.duitku.viewmodel.SessionUiState
 import com.example.duitku.viewmodel.TransactionViewModel
 import com.example.duitku.viewmodel.BudgetViewModel
 import com.example.duitku.viewmodel.SavingsGoalViewModel
+import com.example.duitku.viewmodel.WalletViewModel
 import com.example.duitku.view.TransactionFormScreen
 import com.example.duitku.view.TransactionScreen
 import com.example.duitku.view.BudgetFormScreen
 import com.example.duitku.view.BudgetScreen
 import com.example.duitku.view.SavingsGoalFormScreen
 import com.example.duitku.view.SavingsGoalScreen
+import com.example.duitku.view.WalletFormScreen
+import com.example.duitku.view.WalletScreen
+import com.example.duitku.view.ProfileScreen
+import com.example.duitku.view.CategoryScreen
+import com.example.duitku.view.CategoryFormScreen
+import com.example.duitku.viewmodel.CategoryViewModel
 import com.example.duitku.uicontroller.route.Screen
 import kotlinx.coroutines.flow.SharedFlow
 
@@ -74,15 +81,20 @@ fun DuitKuNavHost(
     }
 
     val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val repository = (context.applicationContext as DuitKuApplication).authRepository
     val dashboardRepository = (context.applicationContext as DuitKuApplication).dashboardRepository
     val transactionRepository = (context.applicationContext as DuitKuApplication).transactionRepository
     val budgetRepository = (context.applicationContext as DuitKuApplication).budgetRepository
     val savingsGoalRepository = (context.applicationContext as DuitKuApplication).savingsGoalRepository
+    val walletRepository = (context.applicationContext as DuitKuApplication).walletRepository
+    val categoryRepository = (context.applicationContext as DuitKuApplication).categoryRepository
     val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(repository))
     val transactionViewModel: TransactionViewModel = viewModel(factory = TransactionViewModel.factory(transactionRepository))
     val budgetViewModel: BudgetViewModel = viewModel(factory = BudgetViewModel.factory(budgetRepository))
     val savingsGoalViewModel: SavingsGoalViewModel = viewModel(factory = SavingsGoalViewModel.factory(savingsGoalRepository))
+    val walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.factory(walletRepository))
+    val categoryViewModel: CategoryViewModel = viewModel(factory = CategoryViewModel.factory(categoryRepository))
     val authState by authViewModel.uiState.collectAsState()
     LaunchedEffect(sessionState.session) {
         val currentRoute = navController.currentBackStackEntry?.destination?.route
@@ -120,19 +132,40 @@ fun DuitKuNavHost(
             )
         }
         composable(Screen.Dashboard.route) {
-            UserPanel(Screen.Dashboard, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
+            UserPanel(Screen.Dashboard, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, walletViewModel, navController)
         }
         composable(Screen.Transactions.route) {
-            UserPanel(Screen.Transactions, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
+            UserPanel(Screen.Transactions, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, walletViewModel, navController)
         }
         composable(Screen.Budgets.route) {
-            UserPanel(Screen.Budgets, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
+            UserPanel(Screen.Budgets, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, walletViewModel, navController)
         }
         composable(Screen.SavingsGoals.route) {
-            UserPanel(Screen.SavingsGoals, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
+            UserPanel(Screen.SavingsGoals, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, walletViewModel, navController)
         }
         composable(Screen.Wallets.route) {
-            UserPanel(Screen.Wallets, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, navController)
+            UserPanel(Screen.Wallets, sessionState.session, repository, dashboardRepository, transactionViewModel, budgetViewModel, savingsGoalViewModel, walletViewModel, navController)
+        }
+        composable(Screen.Profile.route) {
+            ProfileScreen(
+                session = sessionState.session,
+                onBack = { navController.popBackStack() },
+                onWallets = { navController.navigate(Screen.Wallets.route) { launchSingleTop = true } },
+                onCategories = { navController.navigate(Screen.Categories.route) { launchSingleTop = true } },
+                onLogout = { scope.launch { repository.logout() } }
+            )
+        }
+        composable(Screen.Categories.route) {
+            CategoryScreen(
+                categoryViewModel,
+                onBack = { navController.popBackStack() },
+                onAdd = { navController.navigate(Screen.CategoryForm.create()) },
+                onEdit = { id -> navController.navigate(Screen.CategoryForm.create(id)) }
+            )
+        }
+        composable(Screen.CategoryForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
+            CategoryFormScreen(categoryViewModel, id) { navController.popBackStack() }
         }
         composable(Screen.TransactionForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
             val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
@@ -145,6 +178,10 @@ fun DuitKuNavHost(
         composable(Screen.SavingsGoalForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
             val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
             SavingsGoalFormScreen(savingsGoalViewModel, id) { navController.popBackStack() }
+        }
+        composable(Screen.WalletForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
+            WalletFormScreen(walletViewModel, id) { navController.popBackStack() }
         }
         composable(Screen.AdminDashboard.route) {
             AdminPanel(Screen.AdminDashboard, sessionState.session, repository, navController)
@@ -162,13 +199,11 @@ fun DuitKuNavHost(
 }
 
 @Composable
-private fun UserPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, dashboardRepository: com.example.duitku.repositori.DashboardRepository, transactionViewModel: TransactionViewModel, budgetViewModel: BudgetViewModel, savingsGoalViewModel: SavingsGoalViewModel, navController: NavHostController) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+private fun UserPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, dashboardRepository: com.example.duitku.repositori.DashboardRepository, transactionViewModel: TransactionViewModel, budgetViewModel: BudgetViewModel, savingsGoalViewModel: SavingsGoalViewModel, walletViewModel: WalletViewModel, navController: NavHostController) {
     Scaffold(bottomBar = {
         UserBottomBar(current, onNavigate = { route -> navController.navigate(route.route) { launchSingleTop = true } }, onAdd = { navController.navigate(Screen.TransactionForm.create()) })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (current == Screen.Wallets) LogoutAction(R.string.auth_logout_user_caption) { scope.launch { repository.logout() } }
             if (current == Screen.Dashboard) {
                 val dashboardViewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.factory(dashboardRepository))
                 DashboardScreen(
@@ -176,7 +211,7 @@ private fun UserPanel(current: Screen, session: UserSession?, repository: com.ex
                     viewModel = dashboardViewModel,
                     onSeeBudgets = { navController.navigate(Screen.Budgets.route) { launchSingleTop = true } },
                     onSeeTransactions = { navController.navigate(Screen.Transactions.route) { launchSingleTop = true } },
-                    onOpenProfile = { navController.navigate(Screen.Wallets.route) { launchSingleTop = true } },
+                    onOpenProfile = { navController.navigate(Screen.Profile.route) { launchSingleTop = true } },
                     modifier = Modifier.weight(1f)
                 )
             } else if (current == Screen.Transactions) {
@@ -199,6 +234,13 @@ private fun UserPanel(current: Screen, session: UserSession?, repository: com.ex
                     onEdit = { id -> navController.navigate(Screen.SavingsGoalForm.create(id)) },
                     onAdd = { navController.navigate(Screen.SavingsGoalForm.create()) },
                     onBudgets = { navController.navigate(Screen.Budgets.route) { launchSingleTop = true } },
+                    modifier = Modifier.weight(1f)
+                )
+            } else if (current == Screen.Wallets) {
+                WalletScreen(
+                    viewModel = walletViewModel,
+                    onEdit = { id -> navController.navigate(Screen.WalletForm.create(id)) },
+                    onAdd = { navController.navigate(Screen.WalletForm.create()) },
                     modifier = Modifier.weight(1f)
                 )
             } else PlaceholderScreen(titleResId = R.string.nav_wallets, modifier = Modifier.weight(1f))

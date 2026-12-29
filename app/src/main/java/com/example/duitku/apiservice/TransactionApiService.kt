@@ -2,6 +2,8 @@ package com.example.duitku.apiservice
 
 import com.example.duitku.modeldata.ApiResponse
 import com.example.duitku.modeldata.CategoryOptionsData
+import com.example.duitku.modeldata.CategoryRequest
+import com.example.duitku.modeldata.CategorySingleData
 import com.example.duitku.modeldata.TransactionListData
 import com.example.duitku.modeldata.TransactionRequest
 import com.example.duitku.modeldata.TransactionSingleData
@@ -23,4 +25,7 @@ interface TransactionApiService {
     @DELETE("transactions/{id}") suspend fun delete(@Path("id") id: String): Response<ApiResponse<Any>>
     @GET("wallets") suspend fun wallets(): Response<ApiResponse<WalletOptionsData>>
     @GET("categories") suspend fun categories(): Response<ApiResponse<CategoryOptionsData>>
+    @POST("categories") suspend fun createCategory(@Body request: CategoryRequest): Response<ApiResponse<CategorySingleData>>
+    @PUT("categories/{id}") suspend fun updateCategory(@Path("id") id: String, @Body request: CategoryRequest): Response<ApiResponse<CategorySingleData>>
+    @DELETE("categories/{id}") suspend fun deleteCategory(@Path("id") id: String): Response<ApiResponse<Any>>
 }
