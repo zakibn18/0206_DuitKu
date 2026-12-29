@@ -171,6 +171,7 @@
     <string name="transaction_error_date">Tanggal tidak valid. Gunakan format YYYY-MM-DD.</string>
     <string name="transaction_error_wallet">Pilih dompet.</string>
     <string name="transaction_error_category">Pilih kategori yang sesuai.</string>
+    <string name="transaction_error_insufficient_balance">Saldo dompet tidak cukup untuk mencatat pengeluaran ini.</string>
     <string name="transaction_today">Hari ini</string>
     <string name="transaction_yesterday">Kemarin</string>
     <string name="transaction_meta">%1$s · %2$s</string>
@@ -386,4 +387,30 @@
     <string name="admin_nav_icon_profile">◉</string>
     <string name="date_picker_action">Pilih</string>
     <string name="currency_rupiah_prefix">Rp</string>
+    <string name="common_default_tag">user_id = NULL</string>
+    <string name="common_meta_pair">%1$s · %2$s</string>
+    <string name="goal_deposit_action_plus">Setor +</string>
+    <string name="budget_status_warning_short">Mendekati</string>
+    <string name="budget_status_exceeded_short">Melebihi</string>
+    <string name="admin_stat_tag_user">USER</string>
+    <string name="admin_stat_tag_global">GLOBAL</string>
+    <string name="admin_recent_categories">Kategori Default Terbaru</string>
+    <string name="admin_manage_action">Kelola</string>
+    <string name="profile_version_footer">DuitKu v1.0 · SRS-DUITKU-0206</string>
+    <string name="report_preview_badge">CSV</string>
+    <string name="report_preview_footer">Berkas lengkap tersimpan di penyimpanan lokal perangkat.</string>
+    <string name="transaction_filter_hint">Filter</string>
+    <string name="btn_add_content_desc">Tambah</string>
+    <string name="cd_search">Cari</string>
+    <string name="cd_clear_search">Hapus pencarian</string>
+    <string name="cd_toggle_balance">Tampilkan atau sembunyikan saldo</string>
+    <string name="cd_info">Informasi</string>
+    <string name="cd_security">Keamanan</string>
+    <string name="cd_calendar">Tanggal</string>
+    <string name="cd_dropdown">Pilih opsi</string>
+    <string name="cd_admin_shield">Badge Admin</string>
+    <string name="auth_login_cta">Masuk  →</string>
+    <string name="auth_register_eyebrow">Buat Akun</string>
+    <string name="auth_password_min_ok">Minimal 6 karakter</string>
+    <string name="goal_deposit_progress_meta">%1$s · progres %2$d%%</string>
 </resources>

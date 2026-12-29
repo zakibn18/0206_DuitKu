@@ -56,6 +56,25 @@ import com.example.duitku.view.AdminCategoryScreen
 import com.example.duitku.view.AdminCategoryFormScreen
 import com.example.duitku.view.AdminUsersScreen
 import com.example.duitku.view.AdminProfileScreen
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.TrackChanges
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.duitku.ui.theme.DuitKuNavBorder
+import com.example.duitku.ui.theme.DuitKuNavInactive
+import com.example.duitku.ui.theme.DuitKuNavy
+import com.example.duitku.ui.theme.DuitKuOrange
+import com.example.duitku.ui.theme.DuitKuOrangeDark
+import com.example.duitku.ui.theme.DuitKuOrangeLight
+import com.example.duitku.ui.theme.DuitKuWhite
 import com.example.duitku.uicontroller.route.Screen
 import kotlinx.coroutines.flow.SharedFlow
 
@@ -272,63 +291,155 @@ private fun UserPanel(current: Screen, session: UserSession?, repository: com.ex
 @Composable
 private fun UserBottomBar(current: Screen, onNavigate: (Screen) -> Unit, onAdd: () -> Unit) {
     val routes = listOf(
-        Triple(Screen.Dashboard, R.string.nav_dashboard_short, R.string.nav_icon_dashboard),
-        Triple(Screen.Transactions, R.string.nav_transactions_short, R.string.nav_icon_transactions),
-        Triple(Screen.Budgets, R.string.nav_budgets_short, R.string.nav_icon_budgets),
-        Triple(Screen.Wallets, R.string.nav_wallets_short, R.string.nav_icon_wallets)
+        Triple(Screen.Dashboard, R.string.nav_dashboard_short, Icons.Rounded.Home),
+        Triple(Screen.Transactions, R.string.nav_transactions_short, Icons.Rounded.ReceiptLong),
+        Triple(Screen.Budgets, R.string.nav_budgets_short, Icons.Rounded.TrackChanges),
+        Triple(Screen.Wallets, R.string.nav_wallets_short, Icons.Rounded.AccountBalanceWallet)
     )
-    Box(Modifier.fillMaxWidth().height(dimensionResource(R.dimen.dashboard_nav_height)).background(MaterialTheme.colorScheme.surface)) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(dimensionResource(R.dimen.dashboard_nav_height))
+            .background(DuitKuWhite)
+    ) {
+        HorizontalDivider(
+            modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter),
+            color = DuitKuNavBorder,
+            thickness = dimensionResource(R.dimen.ds_hairline)
+        )
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.dashboard_nav_horizontal_padding), vertical = dimensionResource(R.dimen.dashboard_nav_top_padding)),
+            Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = dimensionResource(R.dimen.dashboard_nav_horizontal_padding),
+                    vertical = dimensionResource(R.dimen.dashboard_nav_top_padding)
+                ),
             verticalAlignment = androidx.compose.ui.Alignment.Top
         ) {
             UserNavItem(routes[0].first, routes[0].second, routes[0].third, current == routes[0].first, onNavigate, Modifier.weight(1f))
             UserNavItem(routes[1].first, routes[1].second, routes[1].third, current == routes[1].first, onNavigate, Modifier.weight(1f))
-            androidx.compose.foundation.layout.Spacer(Modifier.width(dimensionResource(R.dimen.dashboard_fab_size)))
+            Spacer(Modifier.width(dimensionResource(R.dimen.dashboard_fab_size)))
             UserNavItem(routes[2].first, routes[2].second, routes[2].third, current == routes[2].first || current == Screen.SavingsGoals, onNavigate, Modifier.weight(1f))
             UserNavItem(routes[3].first, routes[3].second, routes[3].third, current == routes[3].first, onNavigate, Modifier.weight(1f))
         }
-        androidx.compose.material3.Surface(
+        Surface(
             onClick = onAdd,
-            modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter).offset(y = -dimensionResource(R.dimen.dashboard_fab_offset)).size(dimensionResource(R.dimen.dashboard_fab_size)),
+            modifier = Modifier
+                .align(androidx.compose.ui.Alignment.TopCenter)
+                .offset(y = -dimensionResource(R.dimen.dashboard_fab_offset))
+                .size(dimensionResource(R.dimen.dashboard_fab_size)),
             shape = androidx.compose.foundation.shape.CircleShape,
-            color = com.example.duitku.ui.theme.DuitKuOrange,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            color = DuitKuOrange,
             shadowElevation = dimensionResource(R.dimen.dashboard_fab_elevation),
-            border = BorderStroke(dimensionResource(R.dimen.dashboard_fab_border), MaterialTheme.colorScheme.surface)
+            border = BorderStroke(dimensionResource(R.dimen.dashboard_fab_border), DuitKuWhite)
         ) {
-            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text(stringResource(R.string.dashboard_add_icon), style = MaterialTheme.typography.headlineSmall) }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Brush.linearGradient(listOf(DuitKuOrangeLight, DuitKuOrangeDark))),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = stringResource(R.string.btn_add_content_desc),
+                    tint = DuitKuWhite,
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun UserNavItem(route: Screen, labelRes: Int, iconRes: Int, selected: Boolean, onNavigate: (Screen) -> Unit, modifier: Modifier) {
+private fun UserNavItem(route: Screen, labelRes: Int, icon: ImageVector, selected: Boolean, onNavigate: (Screen) -> Unit, modifier: Modifier) {
+    val tint = if (selected) DuitKuNavy else DuitKuNavInactive
     Column(
-        modifier = modifier.clickable { onNavigate(route) },
+        modifier = modifier
+            .clickable { onNavigate(route) }
+            .padding(top = dimensionResource(R.dimen.padding_extra_small)),
         horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.dashboard_nav_item_gap))
     ) {
-        Text(stringResource(iconRes), color = if (selected) com.example.duitku.ui.theme.DuitKuNavy else com.example.duitku.ui.theme.DuitKuMuted, style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(labelRes), color = if (selected) com.example.duitku.ui.theme.DuitKuNavy else com.example.duitku.ui.theme.DuitKuMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-        if (selected) Box(Modifier.size(dimensionResource(R.dimen.dashboard_nav_indicator_size)).background(com.example.duitku.ui.theme.DuitKuOrange, androidx.compose.foundation.shape.CircleShape))
+        Icon(
+            imageVector = icon,
+            contentDescription = stringResource(labelRes),
+            tint = tint,
+            modifier = Modifier.size(dimensionResource(R.dimen.ds_nav_icon_size))
+        )
+        Text(
+            stringResource(labelRes),
+            color = tint,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1
+        )
+        if (selected) {
+            Box(
+                Modifier
+                    .size(dimensionResource(R.dimen.dashboard_nav_indicator_size))
+                    .background(DuitKuOrange, androidx.compose.foundation.shape.CircleShape)
+            )
+        }
     }
 }
 
 @Composable
 private fun AdminPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, viewModel: AdminViewModel, navController: NavHostController) {
-    val labels = listOf(Screen.AdminDashboard to R.string.nav_admin_dashboard, Screen.AdminCategories to R.string.nav_admin_categories, Screen.AdminUsers to R.string.nav_admin_users, Screen.AdminProfile to R.string.nav_admin_profile)
+    val labels = listOf(
+        Triple(Screen.AdminDashboard, R.string.nav_admin_dashboard, Icons.Rounded.BarChart),
+        Triple(Screen.AdminCategories, R.string.nav_admin_categories, Icons.Rounded.GridView),
+        Triple(Screen.AdminUsers, R.string.nav_admin_users, Icons.Rounded.Group),
+        Triple(Screen.AdminProfile, R.string.nav_admin_profile, Icons.Rounded.Shield)
+    )
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    Scaffold(bottomBar = { NavigationBar(modifier = Modifier.height(dimensionResource(R.dimen.bottom_nav_height))) {
-        labels.forEach { (route, label) -> NavigationBarItem(selected = current == route, onClick = { navController.navigate(route.route) { launchSingleTop = true } }, icon = {
-            Text(stringResource(when (route) {
-                Screen.AdminDashboard -> R.string.admin_nav_icon_dashboard
-                Screen.AdminCategories -> R.string.admin_nav_icon_categories
-                Screen.AdminUsers -> R.string.admin_nav_icon_users
-                else -> R.string.admin_nav_icon_profile
-            }))
-        }, label = { Text(stringResource(label)) }) }
-    } }) { padding ->
+    Scaffold(bottomBar = {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(DuitKuWhite)
+        ) {
+            HorizontalDivider(color = DuitKuNavBorder, thickness = dimensionResource(R.dimen.ds_hairline))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(dimensionResource(R.dimen.bottom_nav_height))
+                    .padding(horizontal = dimensionResource(R.dimen.dashboard_nav_horizontal_padding), vertical = dimensionResource(R.dimen.dashboard_nav_top_padding)),
+                verticalAlignment = androidx.compose.ui.Alignment.Top
+            ) {
+                labels.forEach { (route, label, icon) ->
+                    val selected = current == route
+                    val tint = if (selected) DuitKuNavy else DuitKuNavInactive
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { navController.navigate(route.route) { launchSingleTop = true } }
+                            .padding(top = dimensionResource(R.dimen.padding_extra_small)),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.dashboard_nav_item_gap))
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = stringResource(label),
+                            tint = tint,
+                            modifier = Modifier.size(dimensionResource(R.dimen.ds_nav_icon_size))
+                        )
+                        Text(
+                            stringResource(label),
+                            color = tint,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
+                        if (selected) {
+                            Box(
+                                Modifier
+                                    .size(dimensionResource(R.dimen.dashboard_nav_indicator_size))
+                                    .background(DuitKuOrange, androidx.compose.foundation.shape.CircleShape)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             when (current) {
                 Screen.AdminDashboard -> AdminDashboardScreen(viewModel, session)

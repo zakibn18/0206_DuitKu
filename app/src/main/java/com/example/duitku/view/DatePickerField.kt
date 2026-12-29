@@ -3,11 +3,19 @@ package com.example.duitku.view
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -19,7 +27,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import com.example.duitku.R
+import com.example.duitku.ui.theme.DuitKuLine
+import com.example.duitku.ui.theme.DuitKuMuted
+import com.example.duitku.ui.theme.DuitKuNavy
+import com.example.duitku.ui.theme.DuitKuOrange
+import com.example.duitku.ui.theme.DuitKuWhite
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -35,13 +49,40 @@ fun DatePickerField(value: String, labelResId: Int, errorResId: Int?, topPadding
     OutlinedTextField(
         value = displayedDate,
         onValueChange = {},
-        modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(topPaddingResId)).clickable { showPicker = true },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = dimensionResource(topPaddingResId))
+            .clickable { showPicker = true },
         readOnly = true,
         singleLine = true,
+        shape = RoundedCornerShape(dimensionResource(R.dimen.ds_field_radius)),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = DuitKuNavy, fontWeight = FontWeight.Bold),
         label = { Text(stringResource(labelResId)) },
-        trailingIcon = { TextButton(onClick = { showPicker = true }) { Text(stringResource(R.string.date_picker_action)) } },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Rounded.CalendarToday,
+                contentDescription = stringResource(R.string.cd_calendar),
+                tint = DuitKuMuted,
+                modifier = Modifier.size(dimensionResource(R.dimen.ds_small_icon_size))
+            )
+        },
+        trailingIcon = {
+            IconButton(onClick = { showPicker = true }) {
+                Icon(
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = stringResource(R.string.date_picker_action),
+                    tint = DuitKuMuted
+                )
+            }
+        },
         isError = errorResId != null,
-        supportingText = errorResId?.let { { Text(stringResource(it)) } }
+        supportingText = errorResId?.let { { Text(stringResource(it)) } },
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = DuitKuOrange,
+            unfocusedBorderColor = DuitKuLine,
+            focusedContainerColor = DuitKuWhite,
+            unfocusedContainerColor = DuitKuWhite
+        )
     )
     if (showPicker) {
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = parseUtcDate(value)?.time)

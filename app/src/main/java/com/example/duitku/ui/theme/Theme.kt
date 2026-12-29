@@ -20,22 +20,28 @@ private val DarkColorScheme = darkColorScheme(
 
 private val LightColorScheme = lightColorScheme(
     primary = DuitKuNavy,
-    onPrimary = androidx.compose.ui.graphics.Color.White,
+    onPrimary = DuitKuWhite,
+    primaryContainer = DuitKuMint,
+    onPrimaryContainer = DuitKuNavy,
     secondary = DuitKuOrange,
     onSecondary = DuitKuOrangeInk,
+    secondaryContainer = DuitKuOrangeContainer,
+    onSecondaryContainer = DuitKuOrangeText,
     tertiary = DuitKuGreen,
-    onTertiary = androidx.compose.ui.graphics.Color.White,
+    onTertiary = DuitKuWhite,
+    tertiaryContainer = DuitKuGreenContainer,
+    onTertiaryContainer = DuitKuGreenInk,
     background = DuitKuCream,
     onBackground = DuitKuNavy,
-    surface = androidx.compose.ui.graphics.Color.White,
+    surface = DuitKuWhite,
     onSurface = DuitKuNavy,
-    onSurfaceVariant = DuitKuBody,
+    surfaceVariant = DuitKuTrack,
+    onSurfaceVariant = DuitKuMuted,
     outline = DuitKuLine,
-    outlineVariant = DuitKuMint,
+    outlineVariant = DuitKuLineSoft,
     error = DuitKuError,
-    tertiaryContainer = DuitKuMint,
-    onTertiaryContainer = DuitKuGreenInk,
-    secondaryContainer = DuitKuOrangeContainer
+    errorContainer = DuitKuRedContainer,
+    onErrorContainer = DuitKuRedText
 )
 
 @Composable

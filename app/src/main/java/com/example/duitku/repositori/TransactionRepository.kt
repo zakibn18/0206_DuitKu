@@ -72,7 +72,7 @@ class TransactionRepository(private val api: TransactionApiService) {
         401 -> R.string.error_unauthorized
         403 -> R.string.error_forbidden
         404 -> R.string.error_not_found
-        409 -> R.string.error_conflict
+        409 -> R.string.transaction_error_insufficient_balance
         in 500..599 -> R.string.error_server
         else -> R.string.error_unknown
     }

@@ -14,19 +14,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,10 +40,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.duitku.R
 import com.example.duitku.modeldata.CategoryOption
+import com.example.duitku.ui.theme.DuitKuBlueContainer
+import com.example.duitku.ui.theme.DuitKuBlueText
+import com.example.duitku.ui.theme.DuitKuCream
+import com.example.duitku.ui.theme.DuitKuLine
+import com.example.duitku.ui.theme.DuitKuLineSoft
+import com.example.duitku.ui.theme.DuitKuMuted
+import com.example.duitku.ui.theme.DuitKuNavy
+import com.example.duitku.ui.theme.DuitKuOrange
+import com.example.duitku.ui.theme.DuitKuWhite
 import com.example.duitku.viewmodel.CategoryViewModel
 
 @Composable
@@ -56,26 +66,49 @@ fun CategoryScreen(viewModel: CategoryViewModel, onBack: () -> Unit, onAdd: () -
     val defaults = filtered.filter { it.isDefault }
     val custom = filtered.filterNot { it.isDefault }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.category_page_padding), vertical = dimensionResource(R.dimen.category_header_padding)), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(stringResource(R.string.btn_back)) }
-            Text(stringResource(R.string.category_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-            TextButton(onClick = onAdd) { Text(stringResource(R.string.dashboard_add_icon), style = MaterialTheme.typography.titleLarge) }
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = dimensionResource(R.dimen.category_page_padding))) {
-            OutlinedTextField(value = state.search, onValueChange = viewModel::setSearch, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.category_search_label)) }, placeholder = { Text(stringResource(R.string.category_search_hint)) })
-            Row(Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.category_filter_top)), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.category_filter_gap))) {
-                FilterChip(state.filter == null, { viewModel.setFilter(null) }, label = { Text(stringResource(R.string.category_filter_all)) })
-                FilterChip(state.filter == "income", { viewModel.setFilter("income") }, label = { Text(stringResource(R.string.category_filter_income)) })
-                FilterChip(state.filter == "expense", { viewModel.setFilter("expense") }, label = { Text(stringResource(R.string.category_filter_expense)) })
+    Column(Modifier.fillMaxSize().background(DuitKuCream)) {
+        DuitKuFormAppBar(
+            title = stringResource(R.string.category_title),
+            onBack = onBack,
+            trailing = {
+                DuitKuHeaderIconButton(
+                    icon = Icons.Rounded.Add,
+                    contentDescription = stringResource(R.string.category_add_action),
+                    onClick = onAdd,
+                    containerColor = DuitKuOrange,
+                    contentColor = DuitKuWhite,
+                    bordered = false
+                )
+            }
+        )
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = dimensionResource(R.dimen.category_page_padding))
+        ) {
+            DuitKuSearchBar(
+                value = state.search,
+                onValueChange = viewModel::setSearch,
+                placeholder = stringResource(R.string.category_search_hint)
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.category_filter_top)),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.category_filter_gap))
+            ) {
+                DuitKuPillChip(stringResource(R.string.category_filter_all), state.filter == null, { viewModel.setFilter(null) })
+                DuitKuPillChip(stringResource(R.string.category_filter_income), state.filter == "income", { viewModel.setFilter("income") })
+                DuitKuPillChip(stringResource(R.string.category_filter_expense), state.filter == "expense", { viewModel.setFilter("expense") })
             }
             when {
-                state.loading && state.items.isEmpty() -> Box(Modifier.fillMaxWidth().padding(vertical = dimensionResource(R.dimen.padding_large)), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                state.loading && state.items.isEmpty() -> Box(Modifier.fillMaxWidth().padding(vertical = dimensionResource(R.dimen.padding_large)), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = DuitKuNavy) }
                 state.errorResId != null && state.items.isEmpty() -> Column(Modifier.fillMaxWidth().padding(vertical = dimensionResource(R.dimen.padding_large)), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(state.errorResId!!), color = MaterialTheme.colorScheme.error)
                     Button(onClick = viewModel::loadCategories, modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_small))) { Text(stringResource(R.string.btn_retry)) }
                 }
-                filtered.isEmpty() -> Text(stringResource(if (state.search.isBlank()) R.string.category_empty else R.string.category_search_empty), Modifier.padding(vertical = dimensionResource(R.dimen.padding_large)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                filtered.isEmpty() -> DuitKuCard(contentPadding = dimensionResource(R.dimen.padding_medium), modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_medium))) {
+                    Text(stringResource(if (state.search.isBlank()) R.string.category_empty else R.string.category_search_empty), color = DuitKuMuted, style = MaterialTheme.typography.bodySmall)
+                }
                 else -> {
                     if (defaults.isNotEmpty()) {
                         CategorySectionHeading(R.string.category_default_heading, defaults.size)
@@ -87,34 +120,50 @@ fun CategoryScreen(viewModel: CategoryViewModel, onBack: () -> Unit, onAdd: () -
                     }
                 }
             }
-            state.errorResId?.let { Text(stringResource(it), Modifier.padding(top = dimensionResource(R.dimen.spacing_small)), color = MaterialTheme.colorScheme.error) }
-            Text(stringResource(R.string.category_default_note), Modifier.padding(top = dimensionResource(R.dimen.category_note_top)), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            state.errorResId?.let { Text(stringResource(it), Modifier.padding(top = dimensionResource(R.dimen.spacing_small)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            Spacer(Modifier.height(dimensionResource(R.dimen.spacing_item)))
+            DuitKuDashedButton(text = stringResource(R.string.category_add_action), onClick = onAdd)
+            DuitKuInfoBanner(text = stringResource(R.string.category_default_note), modifier = Modifier.padding(top = dimensionResource(R.dimen.category_note_top)))
             Spacer(Modifier.height(dimensionResource(R.dimen.category_bottom_spacing)))
         }
-        TextButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.category_page_padding), vertical = dimensionResource(R.dimen.category_action_padding))) { Text(stringResource(R.string.category_add_action)) }
     }
 
     deleteTarget?.let { category ->
-        AlertDialog(onDismissRequest = { deleteTarget = null }, title = { Text(stringResource(R.string.category_delete_title)) }, text = { Text(stringResource(R.string.category_delete_message, category.name)) }, confirmButton = { TextButton(onClick = { deleteTarget = null; viewModel.delete(category.id) }) { Text(stringResource(R.string.btn_delete)) } }, dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.btn_cancel)) } })
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text(stringResource(R.string.category_delete_title)) },
+            text = { Text(stringResource(R.string.category_delete_message, category.name)) },
+            confirmButton = { TextButton(onClick = { deleteTarget = null; viewModel.delete(category.id) }) { Text(stringResource(R.string.btn_delete), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.btn_cancel)) } }
+        )
     }
 }
 
 @Composable
 private fun CategorySectionHeading(title: Int, count: Int) {
-    Row(Modifier.fillMaxWidth().padding(start = dimensionResource(R.dimen.category_heading_inset), top = dimensionResource(R.dimen.category_heading_top), bottom = dimensionResource(R.dimen.category_heading_bottom)), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(R.string.category_count, count), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+    Row(
+        Modifier.fillMaxWidth().padding(
+            start = dimensionResource(R.dimen.category_heading_inset),
+            top = dimensionResource(R.dimen.category_heading_top),
+            bottom = dimensionResource(R.dimen.category_heading_bottom)
+        ),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(stringResource(title).uppercase(), style = MaterialTheme.typography.labelSmall, color = DuitKuMuted)
+        Text(stringResource(R.string.category_count, count), color = DuitKuMuted, style = MaterialTheme.typography.labelSmall)
     }
 }
 
 @Composable
 private fun CategoryList(categories: List<CategoryOption>, onEdit: (String) -> Unit, onDelete: (CategoryOption) -> Unit) {
-    Card(shape = RoundedCornerShape(dimensionResource(R.dimen.category_card_radius)), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.padding(horizontal = dimensionResource(R.dimen.category_card_padding))) {
-            categories.forEachIndexed { index, category ->
-                CategoryRow(category, onEdit = { onEdit(category.id) }, onDelete = { onDelete(category) })
-                if (index != categories.lastIndex) androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            }
+    DuitKuCard(
+        radius = dimensionResource(R.dimen.category_card_radius),
+        contentPadding = dimensionResource(R.dimen.category_card_padding)
+    ) {
+        categories.forEachIndexed { index, category ->
+            CategoryRow(category, onEdit = { onEdit(category.id) }, onDelete = { onDelete(category) })
+            if (index != categories.lastIndex) HorizontalDivider(color = DuitKuLineSoft, thickness = dimensionResource(R.dimen.ds_hairline))
         }
     }
 }
@@ -123,20 +172,31 @@ private fun CategoryList(categories: List<CategoryOption>, onEdit: (String) -> U
 private fun CategoryRow(category: CategoryOption, onEdit: () -> Unit, onDelete: () -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
     val categoryType = stringResource(if (category.type == "income") R.string.category_filter_income else R.string.category_filter_expense)
-    Row(Modifier.fillMaxWidth().padding(vertical = dimensionResource(R.dimen.category_row_padding)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.category_row_gap))) {
-        Surface(Modifier.size(dimensionResource(R.dimen.category_icon_size)), shape = RoundedCornerShape(dimensionResource(R.dimen.category_icon_radius)), color = if (category.type == "income") MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer) {
-            Box(contentAlignment = Alignment.Center) { Text(stringResource(if (category.type == "income") R.string.dashboard_income_icon else R.string.dashboard_expense_icon), color = if (category.type == "income") MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSecondaryContainer) }
-        }
+    val visual = categoryVisual(category.name, isIncome = category.type == "income")
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = dimensionResource(R.dimen.category_row_padding)),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.category_row_gap))
+    ) {
+        DuitKuIconBox(icon = visual.icon, backgroundColor = visual.background, contentColor = visual.foreground)
         Column(Modifier.weight(1f)) {
-            Text(category.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-            Text(categoryType, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(category.name, style = MaterialTheme.typography.titleSmall, color = DuitKuNavy, maxLines = 1)
+            Text(categoryType, style = MaterialTheme.typography.labelSmall, color = DuitKuMuted)
         }
-        if (category.isDefault) Text(stringResource(R.string.category_default_badge), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
-        else Box {
-            Text(stringResource(R.string.transaction_more), Modifier.clickable { menuOpen = true }.padding(dimensionResource(R.dimen.category_menu_padding)), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(text = { Text(stringResource(R.string.btn_edit)) }, onClick = { menuOpen = false; onEdit() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.btn_delete)) }, onClick = { menuOpen = false; onDelete() })
+        if (category.isDefault) {
+            DuitKuPillBadge(text = stringResource(R.string.category_default_badge), backgroundColor = DuitKuBlueContainer, contentColor = DuitKuBlueText)
+        } else {
+            Box {
+                Icon(
+                    imageVector = Icons.Rounded.MoreVert,
+                    contentDescription = stringResource(R.string.transaction_more_description),
+                    tint = DuitKuMuted,
+                    modifier = Modifier.size(dimensionResource(R.dimen.ds_small_icon_size)).clickable { menuOpen = true }
+                )
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.btn_edit)) }, onClick = { menuOpen = false; onEdit() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.btn_delete), color = MaterialTheme.colorScheme.error) }, onClick = { menuOpen = false; onDelete() })
+                }
             }
         }
     }
@@ -148,25 +208,52 @@ fun CategoryFormScreen(viewModel: CategoryViewModel, categoryId: String?, onDone
     val isEdit = categoryId != null
     LaunchedEffect(categoryId) { viewModel.beginForm(categoryId) }
     LaunchedEffect(state.formSaved) { if (state.formSaved) { viewModel.clearFormResult(); onDone() } }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.category_page_padding), vertical = dimensionResource(R.dimen.category_header_padding)), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onDone) { Text(stringResource(R.string.btn_back)) }
-            Text(stringResource(if (isEdit) R.string.category_edit_title else R.string.category_form_title), style = MaterialTheme.typography.titleLarge)
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = dimensionResource(R.dimen.category_page_padding))) {
-            Text(stringResource(R.string.category_form_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(value = state.name, onValueChange = viewModel::setName, modifier = Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.category_field_top)), singleLine = true, label = { Text(stringResource(R.string.category_name_label)) }, isError = state.nameErrorResId != null, supportingText = state.nameErrorResId?.let { { Text(stringResource(it)) } })
-            Text(stringResource(R.string.category_type_label), Modifier.padding(top = dimensionResource(R.dimen.category_field_top)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(Modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.category_type_top)), horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.category_filter_gap))) {
-                FilterChip(state.type == "income", { viewModel.setType("income") }, label = { Text(stringResource(R.string.category_filter_income)) }, modifier = Modifier.weight(1f))
-                FilterChip(state.type == "expense", { viewModel.setType("expense") }, label = { Text(stringResource(R.string.category_filter_expense)) }, modifier = Modifier.weight(1f))
-            }
-            Text(stringResource(R.string.category_custom_note), Modifier.padding(top = dimensionResource(R.dimen.category_note_top)), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
-            state.formErrorResId?.let { Text(stringResource(it), Modifier.padding(top = dimensionResource(R.dimen.spacing_small)), color = MaterialTheme.colorScheme.error) }
+
+    Column(Modifier.fillMaxSize().background(DuitKuCream)) {
+        DuitKuFormAppBar(
+            title = stringResource(if (isEdit) R.string.category_edit_title else R.string.category_form_title),
+            onBack = onDone
+        )
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = dimensionResource(R.dimen.category_page_padding))
+        ) {
+            Text(stringResource(R.string.category_form_subtitle), color = DuitKuMuted, style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.category_name_label), Modifier.padding(top = dimensionResource(R.dimen.category_field_top), start = dimensionResource(R.dimen.padding_extra_small), bottom = dimensionResource(R.dimen.spacing_extra_small)), style = MaterialTheme.typography.labelMedium, color = DuitKuNavy)
+            OutlinedTextField(
+                value = state.name,
+                onValueChange = viewModel::setName,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(dimensionResource(R.dimen.ds_field_radius)),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = DuitKuNavy, fontWeight = FontWeight.Bold),
+                isError = state.nameErrorResId != null,
+                supportingText = state.nameErrorResId?.let { { Text(stringResource(it)) } },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = DuitKuOrange,
+                    unfocusedBorderColor = DuitKuLine,
+                    focusedContainerColor = DuitKuWhite,
+                    unfocusedContainerColor = DuitKuWhite
+                )
+            )
+            Text(stringResource(R.string.category_type_label), Modifier.padding(top = dimensionResource(R.dimen.category_field_top), start = dimensionResource(R.dimen.padding_extra_small), bottom = dimensionResource(R.dimen.spacing_small)), style = MaterialTheme.typography.labelMedium, color = DuitKuNavy)
+            DuitKuSegmentedControl(
+                options = listOf(stringResource(R.string.category_filter_expense), stringResource(R.string.category_filter_income)),
+                selectedIndex = if (state.type == "expense") 0 else 1,
+                onSelect = { index -> viewModel.setType(if (index == 0) "expense" else "income") }
+            )
+            DuitKuInfoBanner(text = stringResource(R.string.category_custom_note), modifier = Modifier.padding(top = dimensionResource(R.dimen.category_note_top)))
+            state.formErrorResId?.let { Text(stringResource(it), Modifier.padding(top = dimensionResource(R.dimen.spacing_small)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Spacer(Modifier.height(dimensionResource(R.dimen.category_bottom_spacing)))
         }
-        Button(onClick = viewModel::save, enabled = !state.formSaving, modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.category_page_padding), vertical = dimensionResource(R.dimen.category_action_padding))) {
-            if (state.formSaving) CircularProgressIndicator(Modifier.size(dimensionResource(R.dimen.category_save_indicator_size))) else Text(stringResource(R.string.category_save))
+        Box(Modifier.padding(horizontal = dimensionResource(R.dimen.category_page_padding), vertical = dimensionResource(R.dimen.category_action_padding))) {
+            DuitKuPrimaryButton(
+                text = stringResource(R.string.category_save),
+                loading = state.formSaving,
+                onClick = viewModel::save
+            )
         }
     }
 }
