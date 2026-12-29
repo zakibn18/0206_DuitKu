@@ -30,7 +30,7 @@ import com.example.duitku.R
 import com.example.duitku.modeldata.UserSession
 
 @Composable
-fun ProfileScreen(session: UserSession?, onBack: () -> Unit, onWallets: () -> Unit, onCategories: () -> Unit, onLogout: () -> Unit) {
+fun ProfileScreen(session: UserSession?, onBack: () -> Unit, onWallets: () -> Unit, onCategories: () -> Unit, onReports: () -> Unit, onLogout: () -> Unit) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.profile_page_padding), vertical = dimensionResource(R.dimen.profile_header_padding)), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text(stringResource(R.string.btn_back)) }
@@ -57,6 +57,7 @@ fun ProfileScreen(session: UserSession?, onBack: () -> Unit, onWallets: () -> Un
                 Column(Modifier.padding(horizontal = dimensionResource(R.dimen.profile_menu_padding))) {
                     ProfileMenuRow(R.string.profile_wallets_title, R.string.profile_wallets_subtitle, R.string.wallet_icon, onWallets)
                     ProfileMenuRow(R.string.profile_categories_title, R.string.profile_categories_subtitle, R.string.profile_categories_icon, onCategories)
+                    ProfileMenuRow(R.string.profile_reports_title, R.string.profile_reports_subtitle, R.string.profile_reports_icon, onReports)
                 }
             }
             Spacer(Modifier.height(dimensionResource(R.dimen.profile_logout_top)))

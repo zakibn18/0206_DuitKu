@@ -25,6 +25,10 @@ sealed class Screen(val route: String) {
     data object CategoryForm : Screen("categories/form/{id}") {
         fun create(id: String? = null) = "categories/form/${id ?: "new"}"
     }
+    data object Reports : Screen("reports")
+    data object ReportPreview : Screen("reports/preview/{file}") {
+        fun create(file: String) = "reports/preview/$file"
+    }
     data object WalletForm : Screen("wallets/form/{id}") {
         fun create(id: String? = null) = "wallets/form/${id ?: "new"}"
     }

@@ -50,6 +50,9 @@ import com.example.duitku.view.ProfileScreen
 import com.example.duitku.view.CategoryScreen
 import com.example.duitku.view.CategoryFormScreen
 import com.example.duitku.viewmodel.CategoryViewModel
+import com.example.duitku.viewmodel.ReportViewModel
+import com.example.duitku.view.ReportScreen
+import com.example.duitku.view.ReportPreviewScreen
 import com.example.duitku.uicontroller.route.Screen
 import kotlinx.coroutines.flow.SharedFlow
 
@@ -95,6 +98,8 @@ fun DuitKuNavHost(
     val savingsGoalViewModel: SavingsGoalViewModel = viewModel(factory = SavingsGoalViewModel.factory(savingsGoalRepository))
     val walletViewModel: WalletViewModel = viewModel(factory = WalletViewModel.factory(walletRepository))
     val categoryViewModel: CategoryViewModel = viewModel(factory = CategoryViewModel.factory(categoryRepository))
+    val reportUserId = sessionState.session?.userId.orEmpty()
+    val reportViewModel: ReportViewModel = viewModel(key = "reports-$reportUserId", factory = ReportViewModel.factory(transactionRepository, java.io.File(context.filesDir, "reports/$reportUserId")))
     val authState by authViewModel.uiState.collectAsState()
     LaunchedEffect(sessionState.session) {
         val currentRoute = navController.currentBackStackEntry?.destination?.route
@@ -152,6 +157,7 @@ fun DuitKuNavHost(
                 onBack = { navController.popBackStack() },
                 onWallets = { navController.navigate(Screen.Wallets.route) { launchSingleTop = true } },
                 onCategories = { navController.navigate(Screen.Categories.route) { launchSingleTop = true } },
+                onReports = { navController.navigate(Screen.Reports.route) { launchSingleTop = true } },
                 onLogout = { scope.launch { repository.logout() } }
             )
         }
@@ -166,6 +172,12 @@ fun DuitKuNavHost(
         composable(Screen.CategoryForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
             val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
             CategoryFormScreen(categoryViewModel, id) { navController.popBackStack() }
+        }
+        composable(Screen.Reports.route) {
+            ReportScreen(reportViewModel, onBack = { navController.popBackStack() }, onPreview = { file -> navController.navigate(Screen.ReportPreview.create(file)) })
+        }
+        composable(Screen.ReportPreview.route, arguments = listOf(navArgument("file") { type = NavType.StringType })) { entry ->
+            ReportPreviewScreen(reportViewModel, entry.arguments?.getString("file").orEmpty(), onBack = { navController.popBackStack() })
         }
         composable(Screen.TransactionForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
             val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
