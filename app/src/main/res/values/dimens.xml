@@ -318,4 +318,27 @@
     <dimen name="report_table_row_padding">8dp</dimen>
     <dimen name="report_table_column_width">110dp</dimen>
     <dimen name="report_table_column_gap">8dp</dimen>
+    <dimen name="admin_page_padding">20dp</dimen>
+    <dimen name="admin_header_padding">10dp</dimen>
+    <dimen name="admin_heading_top">6dp</dimen>
+    <dimen name="admin_subtitle_top">3dp</dimen>
+    <dimen name="admin_grid_top">18dp</dimen>
+    <dimen name="admin_grid_gap">10dp</dimen>
+    <dimen name="admin_card_radius">20dp</dimen>
+    <dimen name="admin_card_padding">16dp</dimen>
+    <dimen name="admin_card_gap">12dp</dimen>
+    <dimen name="admin_stat_padding">14dp</dimen>
+    <dimen name="admin_stat_label_top">4dp</dimen>
+    <dimen name="admin_profile_top">16dp</dimen>
+    <dimen name="admin_avatar_size">48dp</dimen>
+    <dimen name="admin_avatar_radius">15dp</dimen>
+    <dimen name="admin_message_top">10dp</dimen>
+    <dimen name="admin_bottom_spacing">18dp</dimen>
+    <dimen name="admin_filter_top">10dp</dimen>
+    <dimen name="admin_filter_gap">8dp</dimen>
+    <dimen name="admin_section_top">16dp</dimen>
+    <dimen name="admin_item_gap">8dp</dimen>
+    <dimen name="admin_item_padding">13dp</dimen>
+    <dimen name="admin_field_top">16dp</dimen>
+    <dimen name="admin_progress_size">20dp</dimen>
 </resources>

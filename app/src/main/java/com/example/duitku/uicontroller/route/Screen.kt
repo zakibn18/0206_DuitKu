@@ -36,6 +36,9 @@ sealed class Screen(val route: String) {
     // Admin Bottom Nav
     data object AdminDashboard : Screen("admin/dashboard")
     data object AdminCategories : Screen("admin/categories")
+    data object AdminCategoryForm : Screen("admin/categories/form/{id}") {
+        fun create(id: String? = null) = "admin/categories/form/${id ?: "new"}"
+    }
     data object AdminUsers : Screen("admin/users")
     data object AdminProfile : Screen("admin/profile")
 }

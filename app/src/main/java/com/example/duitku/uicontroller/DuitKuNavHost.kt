@@ -15,11 +15,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.dimensionResource
 import kotlinx.coroutines.launch
@@ -53,6 +50,12 @@ import com.example.duitku.viewmodel.CategoryViewModel
 import com.example.duitku.viewmodel.ReportViewModel
 import com.example.duitku.view.ReportScreen
 import com.example.duitku.view.ReportPreviewScreen
+import com.example.duitku.viewmodel.AdminViewModel
+import com.example.duitku.view.AdminDashboardScreen
+import com.example.duitku.view.AdminCategoryScreen
+import com.example.duitku.view.AdminCategoryFormScreen
+import com.example.duitku.view.AdminUsersScreen
+import com.example.duitku.view.AdminProfileScreen
 import com.example.duitku.uicontroller.route.Screen
 import kotlinx.coroutines.flow.SharedFlow
 
@@ -100,6 +103,8 @@ fun DuitKuNavHost(
     val categoryViewModel: CategoryViewModel = viewModel(factory = CategoryViewModel.factory(categoryRepository))
     val reportUserId = sessionState.session?.userId.orEmpty()
     val reportViewModel: ReportViewModel = viewModel(key = "reports-$reportUserId", factory = ReportViewModel.factory(transactionRepository, java.io.File(context.filesDir, "reports/$reportUserId")))
+    val adminRepository = (context.applicationContext as DuitKuApplication).adminRepository
+    val adminViewModel: AdminViewModel = viewModel(factory = AdminViewModel.factory(adminRepository))
     val authState by authViewModel.uiState.collectAsState()
     LaunchedEffect(sessionState.session) {
         val currentRoute = navController.currentBackStackEntry?.destination?.route
@@ -196,16 +201,20 @@ fun DuitKuNavHost(
             WalletFormScreen(walletViewModel, id) { navController.popBackStack() }
         }
         composable(Screen.AdminDashboard.route) {
-            AdminPanel(Screen.AdminDashboard, sessionState.session, repository, navController)
+            AdminPanel(Screen.AdminDashboard, sessionState.session, repository, adminViewModel, navController)
         }
         composable(Screen.AdminCategories.route) {
-            AdminPanel(Screen.AdminCategories, sessionState.session, repository, navController)
+            AdminPanel(Screen.AdminCategories, sessionState.session, repository, adminViewModel, navController)
         }
         composable(Screen.AdminUsers.route) {
-            AdminPanel(Screen.AdminUsers, sessionState.session, repository, navController)
+            AdminPanel(Screen.AdminUsers, sessionState.session, repository, adminViewModel, navController)
         }
         composable(Screen.AdminProfile.route) {
-            AdminPanel(Screen.AdminProfile, sessionState.session, repository, navController)
+            AdminPanel(Screen.AdminProfile, sessionState.session, repository, adminViewModel, navController)
+        }
+        composable(Screen.AdminCategoryForm.route, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            val id = entry.arguments?.getString("id")?.takeUnless { it == "new" }
+            AdminCategoryFormScreen(adminViewModel, id) { navController.popBackStack() }
         }
     }
 }
@@ -307,42 +316,33 @@ private fun UserNavItem(route: Screen, labelRes: Int, iconRes: Int, selected: Bo
 }
 
 @Composable
-private fun AdminPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, navController: NavHostController) {
+private fun AdminPanel(current: Screen, session: UserSession?, repository: com.example.duitku.repositori.AuthRepository, viewModel: AdminViewModel, navController: NavHostController) {
     val labels = listOf(Screen.AdminDashboard to R.string.nav_admin_dashboard, Screen.AdminCategories to R.string.nav_admin_categories, Screen.AdminUsers to R.string.nav_admin_users, Screen.AdminProfile to R.string.nav_admin_profile)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     Scaffold(bottomBar = { NavigationBar(modifier = Modifier.height(dimensionResource(R.dimen.bottom_nav_height))) {
-        labels.forEach { (route, label) -> NavigationBarItem(selected = current == route, onClick = { navController.navigate(route.route) { launchSingleTop = true } }, icon = { }, label = { Text(stringResource(label)) }) }
+        labels.forEach { (route, label) -> NavigationBarItem(selected = current == route, onClick = { navController.navigate(route.route) { launchSingleTop = true } }, icon = {
+            Text(stringResource(when (route) {
+                Screen.AdminDashboard -> R.string.admin_nav_icon_dashboard
+                Screen.AdminCategories -> R.string.admin_nav_icon_categories
+                Screen.AdminUsers -> R.string.admin_nav_icon_users
+                else -> R.string.admin_nav_icon_profile
+            }))
+        }, label = { Text(stringResource(label)) }) }
     } }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (current == Screen.AdminProfile) LogoutAction(R.string.auth_logout_admin_caption) { scope.launch { repository.logout() } }
-            PlaceholderScreen(titleResId = labels.first { it.first == current }.second, modifier = Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun LogoutAction(captionRes: Int, onLogout: () -> Unit) {
-    Card(
-        onClick = onLogout,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.padding_medium), vertical = dimensionResource(R.dimen.padding_small)),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.auth_logout_card_radius)),
-        border = BorderStroke(dimensionResource(R.dimen.border_width), MaterialTheme.colorScheme.outline),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(dimensionResource(R.dimen.auth_logout_card_padding)),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_item))
-        ) {
-            Box(
-                Modifier.size(dimensionResource(R.dimen.auth_logout_icon_box_size)).clip(RoundedCornerShape(dimensionResource(R.dimen.auth_logout_icon_radius))).background(MaterialTheme.colorScheme.errorContainer),
-                contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                Text(stringResource(R.string.auth_logout_icon), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
-            }
-            Column {
-                Text(stringResource(R.string.btn_logout), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.error)
-                Text(stringResource(captionRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            when (current) {
+                Screen.AdminDashboard -> AdminDashboardScreen(viewModel, session)
+                Screen.AdminCategories -> AdminCategoryScreen(viewModel, onAdd = { navController.navigate(Screen.AdminCategoryForm.create()) }, onEdit = { id -> navController.navigate(Screen.AdminCategoryForm.create(id)) })
+                Screen.AdminUsers -> AdminUsersScreen(viewModel)
+                Screen.AdminProfile -> AdminProfileScreen(
+                    session = session,
+                    stats = viewModel.uiState.collectAsState().value.stats,
+                    onDashboard = { navController.navigate(Screen.AdminDashboard.route) { launchSingleTop = true } },
+                    onCategories = { navController.navigate(Screen.AdminCategories.route) { launchSingleTop = true } },
+                    onUsers = { navController.navigate(Screen.AdminUsers.route) { launchSingleTop = true } },
+                    onLogout = { scope.launch { repository.logout() } }
+                )
+                else -> Unit
             }
         }
     }
