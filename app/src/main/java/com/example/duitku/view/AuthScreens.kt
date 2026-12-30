@@ -103,7 +103,6 @@ fun LoginScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
-    var rememberMe by remember { mutableStateOf(true) }
 
     AuthPage(modifier = modifier, isRegister = false) {
         Spacer(Modifier.height(dimensionResource(R.dimen.padding_small)))
@@ -145,38 +144,6 @@ fun LoginScreen(
             visible = showPassword,
             onToggle = { showPassword = !showPassword }
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_extra_small))
-            ) {
-                Checkbox(
-                    checked = rememberMe,
-                    onCheckedChange = { rememberMe = it },
-                    modifier = Modifier.size(dimensionResource(R.dimen.auth_check_size)),
-                    colors = CheckboxDefaults.colors(checkedColor = DuitKuNavy)
-                )
-                Text(
-                    text = stringResource(R.string.auth_remember_me),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = DuitKuNavy
-                )
-            }
-            TextButton(
-                onClick = {},
-                contentPadding = PaddingValues(dimensionResource(R.dimen.padding_extra_small))
-            ) {
-                Text(
-                    text = stringResource(R.string.auth_forgot_password),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = DuitKuOrangeDark
-                )
-            }
-        }
         AuthError(state)
         DuitKuPrimaryButton(
             text = stringResource(R.string.auth_login_cta),
