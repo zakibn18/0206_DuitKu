@@ -87,7 +87,7 @@ Berikut adalah linimasa pengembangan proyek DuitKu (aplikasi mobile `DuitKu` dan
 - **Sistem Autentikasi & Tema DuitKu** (`19b97e9`, `8b76009`, `ce0c786`, `854c3cc`, `4eac29e`, `afe7f3d`): Pembuatan layar Login dan Register, `AuthViewModel`, routing berbasis role, palet warna tema DuitKu, dan resource autentikasi.
 - **Dasbor Keuangan & Bottom Navigation Kustom** (`251c558`, `6efbbfb`, `eb1ab86`, `8c4cf90`, `90ed3c3`, `6116908`, `01c5822`, `e640f9d`): Implementasi `DashboardApiService`, `DashboardRepository`, `DashboardViewModel`, `DashboardScreen`, dan `UserBottomBar` kustom dengan tombol tambah di tengah.
 
-### 🗓️ Minggu 6 (27 - 29 Desember 2026) — Fitur Lengkap Mobile, CSV & Penyempurnaan Backend
+### 🗓️ Minggu 6 (27 - 30 Desember 2026) — Fitur Lengkap Mobile, CSV & Penyempurnaan Backend
 - **Logging & Validasi Saldo Backend (`server`)** (`2bc04ff`, `781eff6`): Penambahan middleware request logging (durasi dan status HTTP) serta penanganan kondisi saldo dompet tidak mencukupi saat pembaruan saldo transaksi.
 - **Pengelolaan Transaksi** (`8435874`, `428578f`): Implementasi CRUD transaksi dengan integrasi API, repositori, navigasi layar, dan resource UI.
 - **Anggaran & Target Tabungan** (`65f33e5`, `dc849c3`): Implementasi pengelolaan `budgets` dan `savings_goals` (API, repositori, ViewModel, navigasi, dan UI).
@@ -96,6 +96,7 @@ Berikut adalah linimasa pengembangan proyek DuitKu (aplikasi mobile `DuitKu` dan
 - **Panel Admin Mobile** (`1356e42`, `d30746b`): Implementasi modul admin lengkap (API, repositori, `AdminViewModel`, navigasi, dan UI statistik, kategori default, kelola pengguna, serta profil admin).
 - **Komponen Input Mata Uang & Tanggal** (`9b06749`): Penambahan `RupiahAmountField` dan `DatePickerField` serta integrasi format input rupiah dan pemilihan tanggal di seluruh form.
 - **Sistem Desain & Refaktorisasi UI** (`9b06c98`): Penambahan `material-icons-extended`, komponen *design system* bersama (`DuitKuComponents.kt`), pembaruan tema warna & tipografi, serta penyelarasan antarmuka pada seluruh layar User dan Admin dengan prototipe.
+- **Dokumentasi & Perapihan Akhir** (`c7763d1`, `e179cff`): Pembaruan `README.md` (progres mingguan, teknologi, status fitur, panduan menjalankan), penghapusan checkbox **Ingat saya** dan tombol **Lupa sandi?** pada `LoginScreen`, serta pembaruan `BASE_URL` API.
 
 ## Struktur Folder
 ```
